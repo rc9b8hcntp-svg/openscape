@@ -42,6 +42,8 @@ for (const file of html) {
   for (const match of source.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
     const reference = match[1];
     if (/^(?:https?:|mailto:|data:)/i.test(reference)) continue;
+    // The site is served from a sub-folder on GitHub Pages, so root-absolute links would break.
+    if (reference.startsWith('/')) errors.push(`${path.relative(root,file)}: root-absolute link ${reference}`);
     const [pathname, fragment] = reference.split('#');
     const relative = pathname.split('?')[0];
     let target = relative.startsWith('/') ? path.join(root, relative) : path.resolve(path.dirname(file), relative || path.basename(file));
@@ -56,7 +58,7 @@ for (const file of files.filter(file => /\.(?:m?js)$/.test(file))) {
   if (result.status !== 0) errors.push(`${path.relative(root,file)}: ${result.stderr.trim()}`);
   // Check local media references in the data-driven gallery as well as HTML src attributes.
   const source = fs.readFileSync(file, 'utf8');
-  for (const [, asset] of source.matchAll(/import\(\s*['"](\/assets\/[^'"]+)['"]\s*\)/g)) {
+  for (const [, asset] of source.matchAll(/import\(\s*['"](?:\.\/|\/)?(assets\/[^'"]+)['"]\s*\)/g)) {
     if (!fs.existsSync(path.join(root,asset))) errors.push('Missing scene module ' + asset);
   }
   for (const match of source.matchAll(/['"]([\w-]+\.(?:png|webp|jpe?g|mp4))['"]/g)) {
@@ -67,7 +69,7 @@ for (const file of files.filter(file => /\.(?:m?js)$/.test(file))) {
   }
 }
 for (const file of files.filter(file => file.endsWith('.css'))) {
-  for (const [, asset] of fs.readFileSync(file,'utf8').matchAll(/url\(['"]?(\/assets\/[^'")]+)['"]?\)/g)) {
+  for (const [, asset] of fs.readFileSync(file,'utf8').matchAll(/url\(['"]?(?:\.\/|\/)?(assets\/[^'")]+)['"]?\)/g)) {
     if (!fs.existsSync(path.join(root,asset))) errors.push('Missing stylesheet asset ' + asset);
   }
 }

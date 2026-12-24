@@ -48,7 +48,7 @@ async function mountScene() {
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
   if (!context) return;
   try {
-    const { createScene } = await import('/assets/naby-scene.js');
+    const { createScene } = await import('./assets/naby-scene.js');
     scene = createScene(host, context, touch, paused || film.open, hero.dataset.sky);
   } catch {
     host.classList.remove('loaded');
@@ -101,7 +101,7 @@ function changeTrack(step) {
   const next = tracks[track];
   all('[data-title]').forEach(node => node.textContent = next.title);
   all('[data-artist]').forEach(node => node.textContent = next.artist);
-  all('.cover').forEach(node => node.src = '/assets/' + next.cover);
+  all('.cover').forEach(node => node.src = 'assets/' + next.cover);
   seek.max = next.seconds;
   duration.textContent = clockText(next.seconds);
   position = 0;
@@ -219,7 +219,7 @@ features.forEach(button => button.addEventListener('click', () => {
   });
   const [src, alt, caption] = shots[Number(button.dataset.feature)];
   const shot = one('.screen img');
-  shot.src = '/assets/' + src;
+  shot.src = 'assets/' + src;
   shot.alt = alt;
   one('.screen figcaption').textContent = caption;
   one('.screen').dataset.shot = button.dataset.feature;

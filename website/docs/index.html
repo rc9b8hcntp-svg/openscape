@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OpenScape guide · Setup, music, widgets and privacy</title>
   <meta name="description" content="Install OpenScape, find controls and shortcuts, connect your music and configure your own AI companion.">
-  <meta name="theme-color" content="#0a0b24">
+  <meta name="theme-color" content="#0c4a5c">
   <link rel="canonical" href="https://github.com/rc9b8hcntp-svg/openscape/blob/main/docs/guide.md">
   <meta property="og:title" content="OpenScape guide · Setup, music, widgets and privacy">
   <meta property="og:description" content="Install OpenScape, find controls and shortcuts, connect your music and configure your own AI companion.">
@@ -13,12 +13,12 @@
   <meta property="og:url" content="https://github.com/rc9b8hcntp-svg/openscape/blob/main/docs/guide.md">
   <meta property="og:image" content="https://github.com/rc9b8hcntp-svg/openscape/raw/main/website/assets/orbit-social.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/assets/favicon.ico">
-  <link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/guide.css">
-  <script src="/app.js" defer></script>
-  <script src="/guide.js" defer></script>
+  <link rel="icon" href="../assets/favicon.ico">
+  <link rel="preload" href="../assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../guide.css">
+  <script src="../app.js" defer></script>
+  <script src="../guide.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -36,16 +36,16 @@
 </defs></svg>
 <header class="mast">
   <div class="wrap header-row">
-    <a href="/" class="brand"><span class="logo" aria-hidden="true"></span>OpenScape</a>
+    <a href="../" class="brand"><span class="logo" aria-hidden="true"></span>OpenScape</a>
     <nav id="main-nav" aria-label="Main">
-      <a href="/#overview">Overview</a>
-      <a href="/#experience">Playground</a>
-      <a href="/#features">Features</a>
-      <a href="/docs/" aria-current="page">Guide</a>
+      <a href="../#overview">Overview</a>
+      <a href="../#experience">Try it</a>
+      <a href="../#features">Features</a>
+      <a href="../docs/" aria-current="page">Guide</a>
     </nav>
     <div class="actions">
       <a class="git" aria-label="OpenScape on GitHub" href="https://github.com/rc9b8hcntp-svg/openscape"><svg aria-hidden="true" class="icon i-github"><use href="#i-github"/></svg></a>
-      <a class="small-button" href="/#download">Download <svg aria-hidden="true" class="icon i-download"><use href="#i-download"/></svg></a>
+      <a class="small-button" href="../#download">Download <svg aria-hidden="true" class="icon i-download"><use href="#i-download"/></svg></a>
       <button class="menu-toggle" aria-label="Navigation menu" aria-controls="main-nav" aria-expanded="false"><svg aria-hidden="true" class="icon i-menu"><use href="#i-menu"/></svg></button>
     </div>
   </div>
@@ -83,7 +83,7 @@
         <p>Use Windows 10 build 19041 or newer, or Windows 11. The app includes its .NET runtime. You can download it without a GitHub account.</p>
         <ol>
         <li>Open <strong>Settings → System → About</strong> in Windows. Under System type, check whether your processor is x64 (Intel or AMD) or ARM64.</li>
-        <li><a href="/#download">Choose your package</a>. Run the installer for your Windows user or extract the entire portable ZIP and run <code>OpenScape.exe</code>. Installers are unsigned. Check the <a href="https://github.com/rc9b8hcntp-svg/openscape/releases/download/v2.27.0/SHA256SUMS">published checksums</a> before opening your download.</li>
+        <li><a href="../#download">Choose your package</a>. Run the installer for your Windows user or extract the entire portable ZIP and run <code>OpenScape.exe</code>. Installers are unsigned. Check the <a href="https://github.com/rc9b8hcntp-svg/openscape/releases">published checksums</a> before opening your download.</li>
         <li>Review startup, clipboard history and download alerts. The recommended setup includes these options. Change them in Settings whenever you want.</li>
         <li>Hover at the screen edge and click the island. Open Settings from the dock or tray. To leave the app completely, choose <strong>Quit</strong> from the tray menu.</li>
         </ol>
@@ -97,7 +97,7 @@
         <p>In an open panel, scroll through content as usual. Use Shift + wheel or swipe sideways outside text editors to switch panels. Press Escape to return or close.</p>
         <details><summary>Detach a widget</summary><p>Drag its grip or choose Detach on Music, Timer, Focus, Calendar, Notes, Shelf or System. You can move, resize or pin the new window. Closing a detached view leaves music and countdowns running.</p></details>
         <details><summary>Reveal a tucked dock</summary><p>Move the pointer to the remaining screen edge. A manually hidden island stays hidden until you use the visibility shortcut or the tray menu.</p></details>
-        <p><a href="/#experience">Try the browser playground</a> or <a href="/#film">watch the silent tour</a> recorded in v2.10.</p>
+        <p><a href="../#experience">Try the browser playground</a> or <a href="../#film">watch the silent tour</a> recorded in v2.10.</p>
       </section>
 
       <section class="guide-topic" id="music" data-keywords="playback waveform spectrum output mixer spotify discord seek sound LRCLIB lyrics lrc japanese romaji">
@@ -115,10 +115,10 @@
         <div class="kicker">Workspace</div>
         <h2>Widgets & tools</h2>
         <p>Open <strong>Widgets &amp; tools</strong> and drag the grips or press Alt + Up or Down to reorder. Turn off <strong>Show all active widgets in hover</strong> to arrange previews separately.</p>
-        <details><summary>Focus, timers and calendar</summary><p>Set work and break lengths for your next focus session. Timer, Focus and Stopwatch retain their timing through sleep and restart. Calendar events are local. Focus leaves Windows Do Not Disturb unchanged.</p><img loading="lazy" width="510" src="/assets/focus-raw.png" alt="Focus and timer controls in version 2.10"></details>
-        <details><summary>Notes, tasks and files</summary><p>Notes shares one document between the island and detached view. Check off tasks from their preview. Shelf holds up to 40 references. Moving the original file can break its link.</p><img loading="lazy" width="510" src="/assets/notes-raw.png" alt="Notes panel in version 2.10"></details>
+        <details><summary>Focus, timers and calendar</summary><p>Set work and break lengths for your next focus session. Timer, Focus and Stopwatch retain their timing through sleep and restart. Calendar events are local. Focus leaves Windows Do Not Disturb unchanged.</p><img loading="lazy" width="510" src="../assets/focus-raw.png" alt="Focus and timer controls in version 2.10"></details>
+        <details><summary>Notes, tasks and files</summary><p>Notes shares one document between the island and detached view. Check off tasks from their preview. Shelf holds up to 40 references. Moving the original file can break its link.</p><img loading="lazy" width="510" src="../assets/notes-raw.png" alt="Notes panel in version 2.10"></details>
         <details><summary>Clipboard and clean links</summary><p>Review or pause local history from Clipboard. Pin an item to keep it in the list. Turning history off clears stored text and images, including pins. Clean links lets you preview a URL without common tracking parameters before copying it.</p></details>
-        <details><summary>Weather, launch and keep awake</summary><p>Choose a city and temperature unit for the forecast. Location permission is unnecessary. Add apps, folders and links to Launch, or start a timed Keep awake session to delay sleep.</p><img loading="lazy" width="510" src="/assets/calendar-raw.png" alt="Local calendar in version 2.10"></details>
+        <details><summary>Weather, launch and keep awake</summary><p>Choose a city and temperature unit for the forecast. Location permission is unnecessary. Add apps, folders and links to Launch, or start a timed Keep awake session to delay sleep.</p><img loading="lazy" width="510" src="../assets/calendar-raw.png" alt="Local calendar in version 2.10"></details>
       </section>
 
       <section class="guide-topic" id="assistant" data-keywords="companion chat attachment microphone local speech hermes api keys models wake word">
@@ -136,7 +136,7 @@
         <p>Open <strong>Start here</strong> to repeat setup. Choose Music, Productivity, AI or Custom. Press Ctrl + F in Settings to find an option or choose Show all settings to see advanced controls.</p>
         <p>In <strong>Look &amp; colors</strong>, choose Dark, Light or Follow Windows. Turn off <strong>Use same color for both states</strong> to change the closed island separately. Use Ambience to blend artwork colors or set your own palette.</p>
         <p>In <strong>Position &amp; size</strong>, move the island to another edge or display. Center the closed clock, or set the dock to follow your pointer between monitors. Reduce motion disables the slide.</p>
-        <p>Undo restores the most recent saved appearance, layout or widget change in this Settings window. Import a layout deliberately using the <a download href="/assets/default-layout.json">Daily Notch preset</a> or <a download href="/assets/Midnight-Notch.json">Midnight Notch preset</a>.</p>
+        <p>Undo restores the most recent saved appearance, layout or widget change in this Settings window. Import a layout deliberately using the <a download href="../assets/default-layout.json">Daily Notch preset</a> or <a download href="../assets/Midnight-Notch.json">Midnight Notch preset</a>.</p>
         <details><summary>Languages and accessibility</summary><p>Under General, choose English, Español, Bahasa Indonesia, Русский, Українська or 한국어. Adjust text size and contrast as needed. <a href="https://github.com/rc9b8hcntp-svg/openscape/blob/main/docs/translating.md">Help translate OpenScape</a>.</p></details>
       </section>
 
@@ -173,7 +173,7 @@
       <section class="guide-topic" id="source-preview" data-keywords="version 2.27.0 updates theme fixes games zen browser cover languages ASR retention">
         <div class="kicker">Version history</div>
         <h2>Release & source</h2>
-        <p><a href="https://github.com/rc9b8hcntp-svg/openscape/releases/tag/v2.27.0">Version 2.27.0</a> includes Light and Follow Windows, an independent closed-dock color, more interface languages, a centered clock option, and controls for interrupting voice replies.</p>
+        <p><a href="https://github.com/rc9b8hcntp-svg/openscape/releases">Version 2.27.0</a> includes Light and Follow Windows, an independent closed-dock color, more interface languages, a centered clock option, and controls for interrupting voice replies.</p>
         <h3>Changes in the source code</h3><p>These changes are separate from the 2.27.0 downloads. They include continuous wheel navigation, a fullscreen option that blocks hover, automatic cleanup of unpinned clipboard items, an all-language lyrics option and a mixer shortcut with output filtering.</p>
         <p>The site uses simulated controls. The tour and tool captures show v2.10. The settings images come from v2.21.1 and v2.26. <a href="https://github.com/rc9b8hcntp-svg/openscape/blob/main/docs/showcase.md">About the captures</a>.</p>
       </section>
@@ -204,9 +204,9 @@
 </main>
 <footer>
   <div class="wrap">
-    <a href="/" class="brand"><span class="logo" aria-hidden="true"></span>OpenScape</a>
+    <a href="../" class="brand"><span class="logo" aria-hidden="true"></span>OpenScape</a>
     <span>Made by <a href="https://github.com/BillyNabil">BillyNabil</a> · <a href="https://github.com/rc9b8hcntp-svg/openscape/blob/main/LICENSE">MIT license</a></span>
-    <div><a href="/docs/#privacy">Privacy</a><a href="/#support">Support</a><a href="https://github.com/rc9b8hcntp-svg/openscape/issues">Issues <svg aria-hidden="true" class="icon i-out"><use href="#i-out"/></svg></a><a href="https://github.com/rc9b8hcntp-svg/openscape">GitHub <svg aria-hidden="true" class="icon i-out"><use href="#i-out"/></svg></a></div>
+    <div><a href="../docs/#privacy">Privacy</a><a href="../#support">Support</a><a href="https://github.com/rc9b8hcntp-svg/openscape/issues">Issues <svg aria-hidden="true" class="icon i-out"><use href="#i-out"/></svg></a><a href="https://github.com/rc9b8hcntp-svg/openscape">GitHub <svg aria-hidden="true" class="icon i-out"><use href="#i-out"/></svg></a></div>
   </div>
 </footer>
 </body>
