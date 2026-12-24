@@ -1,0 +1,64 @@
+name: Publish release
+
+# Run by hand from Actions. Publishes v<Version of OpenScape.csproj> from main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the version and refuse an existing release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [xml]$project = Get-Content -LiteralPath src/OpenScape/OpenScape.csproj
+          $tag = 'v' + "$($project.Project.PropertyGroup.Version)".Trim()
+          $releases = gh release list --repo $env:GITHUB_REPOSITORY --limit 1000 --json tagName --jq '.[].tagName'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not list existing releases.' }
+          $tags = git ls-remote --tags origin "refs/tags/$tag"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not list existing tags.' }
+          if ($releases -contains $tag -or $tags) { throw "$tag already exists. Raise <Version> in OpenScape.csproj first." }
+          "TAG=$tag" >> $env:GITHUB_ENV
+      - uses: actions/setup-dotnet@v6.0.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Build x64 and ARM64, test, package and hash
+        shell: pwsh
+        run: ./tools/Build-Release.ps1 -Tag $env:TAG -OutputDirectory "$env:RUNNER_TEMP/release"
+      - name: Keep the test reports
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: OpenScape-release-test-reports
+          path: ${{ runner.temp }}/release/publish/*/unit-report.txt*
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Publish the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $release = Join-Path $env:RUNNER_TEMP 'release'
+          $assets = @('OpenScape-win-x64-Setup.exe', 'OpenScape-win-x64-Portable.zip',
+            'OpenScape-win-arm64-Setup.exe', 'OpenScape-win-arm64-Portable.zip',
+            'OpenScape-Notices.zip', 'SHA256SUMS') | ForEach-Object { Join-Path $release $_ }
+          $notes = "docs/releases/$env:TAG.md"
+          $notesArguments = if (Test-Path -LiteralPath $notes) { @('--notes-file', $notes) } else { @('--generate-notes') }
+          gh release create $env:TAG --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "OpenScape $env:TAG" --latest @notesArguments @assets
+          if ($LASTEXITCODE -ne 0) { throw 'Publishing failed.' }
