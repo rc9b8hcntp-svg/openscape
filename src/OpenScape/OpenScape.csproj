@@ -10,7 +10,7 @@
     <ApplicationIcon>Assets\island.ico</ApplicationIcon>
     <AssemblyName>OpenScape</AssemblyName>
     <RootNamespace>OpenScape</RootNamespace>
-    <Version>2.27.0</Version>
+    <Version>2.28.0</Version>
     <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
     <Title>OpenScape</Title>
     <Product>OpenScape</Product>
