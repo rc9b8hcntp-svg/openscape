@@ -57,7 +57,7 @@ internal static class MediaExperienceDiagnostics
             Settings.ToolNames.Keys.All(tabs.ContainsKey) && !tabs.ContainsKey("tools"));
         foreach(var widget in hiddenTools)widget.Enabled=false;
         app.ChangeSettings();island.Reveal(false);await Task.Delay(180);
-        check("Dot navigation retains names and selection semantics",tabs.Values.All(button=>button.Content is System.Windows.Shapes.Rectangle && AutomationProperties.GetName(button).Length>0));
+        check("Icon navigation retains names and selection semantics",tabs.Values.All(button=>button.Content is System.Windows.Controls.Viewbox && AutomationProperties.GetName(button).Length>0));
         app.Productivity.Note="A local note for the interface check.";app.Productivity.AddTask("Check the new panels");
         island.ShowTools("notes",false);await Task.Delay(120);var note=Entry("Quick notes");note.Text="Note retained while changing panels.";note.Select(5,8);Capture("notes-dots");
         island.ShowTools("tasks",false);await Task.Delay(120);check("Tasks opens its checklist directly and Notes is not duplicated",island.ActivePage=="tasks" && Diagnostics.Descendants(island).OfType<TextBox>().Any(t=>AutomationProperties.GetName(t)=="New task") && !Diagnostics.Descendants(island).OfType<Button>().Any(b=>AutomationProperties.GetName(b)=="All tools" && b.IsVisible));Capture("tasks-dots");

@@ -34,10 +34,17 @@ public sealed partial class OverlayWindow
     }
     private (bool Media,bool Summary,bool Headings,bool Motion)? titleAppearance;
     private bool? bodyHeadingWeight;
+    private const double CategoryWidth=28;
+    private static string CategoryIcon(string page)=>IsCustomPage(page)?"file-text":page switch
+    {
+        "media"=>"nav-media","focus"=>"nav-focus","stopwatch"=>"nav-stopwatch","voice"=>"mic","status"=>"nav-status","access"=>"nav-launch",
+        "files"=>"folder","notes"=>"notes","tasks"=>"nav-tasks","clips"=>"clipboard","calendar"=>"calendar","awake"=>"coffee",
+        "links"=>"link","power"=>"nav-power","weather"=>"weather","news"=>"newspaper",_=>"nav-tools"
+    };
     private void StyleCategory(Button button,string page,bool selected=false)
     {
-        button.Background=Brushes.Transparent;button.MinWidth=18;button.MinHeight=30;button.Padding=new(5);button.Margin=new(0);
-        button.Content=new System.Windows.Shapes.Rectangle{Width=selected?13:5,Height=5,RadiusX=2.5,RadiusY=2.5,Fill=Accessibility.HighContrast?SystemColors.WindowTextBrush:selected?Brushes.White:UI.Muted,Opacity=Accessibility.HighContrast || selected?1:.5};
+        button.Background=Brushes.Transparent;button.MinWidth=CategoryWidth;button.MinHeight=30;button.Padding=new(4);button.Margin=new(0);
+        var icon=Icons.Create(CategoryIcon(page),selected?17:15,selected?Brushes.White:UI.Muted);icon.Opacity=Accessibility.HighContrast || selected?1:.6;button.Content=icon;
         button.ToolTip=PageName(page);UI.Named(button,PageName(page));System.Windows.Automation.AutomationProperties.SetItemStatus(button,selected?Localization.Text("Selected"):"");
     }
     private void ApplyTitleTypography(bool mediaSummary)
