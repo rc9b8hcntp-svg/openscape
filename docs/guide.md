@@ -43,7 +43,7 @@ In **Widgets & tools**, drag a grip to reorder. Alt+Up / Alt+Down works from the
 2. Choose **x64** for Intel or AMD, or **ARM64** for Windows on ARM. Download the matching Setup executable and run it for your Windows user.
 3. Prefer portable use? Download the matching **Portable.zip**, extract it, and run **OpenScape.exe**.
 
-Each release includes **SHA256SUMS** for verifying the downloads. For development builds, use the [Windows build workflow](https://github.com/rc9b8hcntp-svg/openscape/actions/workflows/windows.yml); downloading its artifacts requires a GitHub account.
+Each release includes **SHA256SUMS** for verifying the downloads.
 
 Packages support Windows 10 build 19041 or later and Windows 11 on x64 or ARM64. Managed native speech packs require an x64 process with AVX2 and FMA. The self-contained build includes the .NET runtime; you do not need an SDK to run it. The current installer is unsigned. Portable use still stores preferences in your Windows user profile.
 
