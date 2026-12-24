@@ -7,8 +7,8 @@ using System.Text.Json;
 
 namespace OpenScape;
 
-// A page file is plain data: it never runs programs. Links are limited to http and https
-// so that a page received from someone else cannot launch anything on this computer.
+// A page file is plain data. Links are limited to http and https. An app shortcut can only name a
+// local .exe or .lnk, without arguments, and OpenScape asks before it opens it for the first time.
 internal sealed class PageBlock
 {
     public string Type {get;set;}="text";
@@ -16,13 +16,18 @@ internal sealed class PageBlock
     public string Url {get;set;}="";
     public string Date {get;set;}="";
     public string Data {get;set;}="";
+    public string Path {get;set;}="";
     public List<string> Items {get;set;}=new();
+    // Position and width on the page canvas. Null in pages made before the visual editor.
+    public double? X {get;set;}
+    public double? Y {get;set;}
+    public double? Width {get;set;}
 }
 
 internal sealed class CustomPage
 {
     public string Format {get;set;}="openscape-page";
-    public int Version {get;set;}=1;
+    public int Version {get;set;}=2;
     public string Id {get;set;}=Guid.NewGuid().ToString("N");
     public string Title {get;set;}="My page";
     public List<PageBlock> Blocks {get;set;}=new();
@@ -30,11 +35,20 @@ internal sealed class CustomPage
     internal const string Extension=".openscape-page";
     internal const string FileFilter="OpenScape page (*.openscape-page)|*.openscape-page";
     internal const int MaxTitle=40,MaxBlocks=40,MaxText=4000,MaxItems=30,MaxImageBytes=2*1024*1024,MaxFileBytes=8*1024*1024;
-    internal static readonly string[] Types={"heading","text","link","checklist","image","clock","countdown","separator"};
+    internal const double CanvasWidth=360,MinBlockWidth=60,MaxY=4000;
+    internal static readonly string[] Types={"heading","text","link","app","checklist","image","clock","date","greeting","countdown","battery","cpu","memory","separator"};
     private static readonly JsonSerializerOptions Json=new(){PropertyNameCaseInsensitive=true,WriteIndented=true};
 
     internal static bool IsWebLink(string? value)
         =>Uri.TryCreate(value,UriKind.Absolute,out var uri) && (uri.Scheme==Uri.UriSchemeHttp || uri.Scheme==Uri.UriSchemeHttps) && uri.Host.Length>0;
+    // Local drive paths only: a network path could run a remote program.
+    internal static bool IsAppPath(string? value)
+    {
+        if(value==null || value.Length<8 || value.Length>260)return false;
+        if(!char.IsAsciiLetter(value[0]) || value[1]!=':' || value[2]!='\\' || value.IndexOf(':',2)>=0)return false;
+        if(value.Any(c=>char.IsControl(c) || "\"<>|?*/".Contains(c)))return false;
+        return value.EndsWith(".exe",StringComparison.OrdinalIgnoreCase) || value.EndsWith(".lnk",StringComparison.OrdinalIgnoreCase);
+    }
     internal static bool TryDate(string? value,out DateTime date)
         =>DateTime.TryParseExact(value,"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out date);
 
@@ -44,8 +58,8 @@ internal sealed class CustomPage
         try{page=JsonSerializer.Deserialize<CustomPage>(json,Json);}
         catch(JsonException){throw new InvalidDataException("This file is not a valid OpenScape page.");}
         if(page==null || page.Format!="openscape-page")throw new InvalidDataException("This file is not an OpenScape page.");
-        if(page.Version!=1)throw new InvalidDataException("This page was made with a newer version of OpenScape.");
-        page.Normalize();return page;
+        if(page.Version is <1 or >2)throw new InvalidDataException("This page was made with a newer version of OpenScape.");
+        page.Version=2;page.Normalize();return page;
     }
     internal string Serialize(){Normalize();return JsonSerializer.Serialize(this,Json);}
     internal void Normalize()
@@ -59,6 +73,12 @@ internal sealed class CustomPage
         {
             block.Text=Limit(block.Text,MaxText);
             block.Url=IsWebLink(block.Url) && block.Url.Length<=2048?block.Url:"";
+            if(block.Type=="app")block.Url="";
+            block.Path=block.Type=="app" && IsAppPath(block.Path)?block.Path:"";
+            static double? Clamp(double? value,double min,double max)=>value is {} v && double.IsFinite(v)?Math.Clamp(v,min,max):null;
+            block.Width=Clamp(block.Width,MinBlockWidth,CanvasWidth);
+            block.X=Clamp(block.X,0,CanvasWidth-(block.Width??MinBlockWidth));
+            block.Y=Clamp(block.Y,0,MaxY);
             block.Date=TryDate(block.Date,out _)?block.Date:"";
             block.Items=(block.Items??new()).Where(i=>!string.IsNullOrWhiteSpace(i)).Take(MaxItems).Select(i=>Limit(i.Trim(),200)).ToList();
             block.Data??="";

@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Win32;
 
@@ -20,12 +22,59 @@ internal static class PageCreator
     internal static Window CreateWindow()
     {
         var page=new CustomPage();bool dirty=false,loading=false;
-        var window=new Window{Title="OpenScape Page Creator",Width=920,Height=660,MinWidth=760,MinHeight=480,WindowStartupLocation=WindowStartupLocation.CenterScreen,Background=UI.Brush("#101114")};
+        var window=new Window{Title="OpenScape Page Creator",Width=1000,Height=680,MinWidth=820,MinHeight=480,WindowStartupLocation=WindowStartupLocation.CenterScreen,Background=UI.Brush("#101114")};
         window.Icon=System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Assets/island.ico"));window.SourceInitialized+=(_,_)=>Native.DarkTitleBar(window);
         var title=UI.Input("Page title",page.Title);title.MaxLength=CustomPage.MaxTitle;
-        var editors=new StackPanel();var preview=new ContentControl{Focusable=false};
-        var status=UI.Text("Add blocks, then save your page and import it in OpenScape Settings.",11,UI.Muted);
-        void Preview()=>preview.Content=CustomPageView.Build(page,_=>false,(_,_)=>{},url=>status.Text="Link: "+url);
+        var editors=new StackPanel();var preview=new StackPanel();
+        var canvas=new PageCanvas{Width=CustomPage.CanvasWidth,MinHeight=300,Background=Brushes.Transparent};
+        PageBlock? selected=null;
+        var status=UI.Text("Add elements, drag them on the preview, then save and import the page in OpenScape Settings.",11,UI.Muted);
+        FrameworkElement View(PageBlock block,int index)
+            =>CustomPageView.Element(block,index,_=>false,(_,_)=>{},_=>{},_=>{})
+              ??new Border{Padding=new(8),BorderThickness=new(1),BorderBrush=UI.Brush("#35FFFFFF"),Child=UI.Text("Set up this "+block.Type,11,UI.Muted)};
+        // New elements, and pages made before the visual editor, are stacked under the others.
+        void Arrange()
+        {
+            double Height(PageBlock block)
+            {
+                var view=View(block,0);view.Measure(new Size(block.Width??CustomPage.CanvasWidth,double.PositiveInfinity));return Math.Max(view.DesiredSize.Height,24);
+            }
+            double bottom=page.Blocks.Where(b=>b.Y!=null).Select(b=>b.Y!.Value+Height(b)+10).DefaultIfEmpty(0).Max();
+            foreach(var block in page.Blocks)
+            {
+                block.Width??=block.Type=="app"?90:CustomPage.CanvasWidth;block.X??=0;
+                if(block.Y!=null)continue;
+                block.Y=Math.Min(bottom,CustomPage.MaxY);bottom+=Height(block)+10;
+            }
+        }
+        // Each element is covered by a drag surface, with a handle on the right edge for its width.
+        void Preview()
+        {
+            Arrange();canvas.Children.Clear();preview.Children.Clear();
+            var heading=UI.Text(page.Title,19);heading.FontWeight=FontWeights.SemiBold;heading.Margin=new(0,0,0,10);preview.Children.Add(heading);preview.Children.Add(canvas);
+            for(int i=0;i<page.Blocks.Count;i++)
+            {
+                var block=page.Blocks[i];int index=i;
+                var holder=new Grid{MinHeight=14};CustomPageView.Place(holder,block);
+                var view=View(block,index);view.IsHitTestVisible=false;view.VerticalAlignment=VerticalAlignment.Top;holder.Children.Add(view);
+                var drag=Handle(Cursors.SizeAll,block==selected?"#5B9DFF":"#25FFFFFF","#00000000");UI.Named(drag,"Move "+block.Type);
+                var size=Handle(Cursors.SizeWE,"#00000000","#5B9DFF");size.Width=8;size.Height=14;size.HorizontalAlignment=HorizontalAlignment.Right;size.VerticalAlignment=VerticalAlignment.Center;UI.Named(size,"Resize "+block.Type);
+                void Update(){CustomPageView.Place(holder,block);dirty=true;}
+                drag.DragStarted+=(_,_)=>
+                {
+                    selected=block;
+                    foreach(Grid other in canvas.Children)((Thumb)other.Children[1]).BorderBrush=UI.Brush(other==holder?"#5B9DFF":"#25FFFFFF");
+                    if(index<editors.Children.Count)((FrameworkElement)editors.Children[index]).BringIntoView();
+                };
+                drag.DragDelta+=(_,e)=>
+                {
+                    block.X=Math.Clamp(block.X!.Value+e.HorizontalChange,0,CustomPage.CanvasWidth-block.Width!.Value);
+                    block.Y=Math.Clamp(block.Y!.Value+e.VerticalChange,0,CustomPage.MaxY);Update();
+                };
+                size.DragDelta+=(_,e)=>{block.Width=Math.Clamp(block.Width!.Value+e.HorizontalChange,CustomPage.MinBlockWidth,CustomPage.CanvasWidth-block.X!.Value);Update();};
+                holder.Children.Add(drag);holder.Children.Add(size);canvas.Children.Add(holder);
+            }
+        }
         void Changed(){if(loading)return;dirty=true;Preview();}
         title.TextChanged+=(_,_)=>{page.Title=title.Text;Changed();};
 
@@ -48,6 +97,18 @@ internal static class PageCreator
                 header.Children.Add(UI.Text(char.ToUpperInvariant(block.Type[0])+block.Type[1..],12,UI.Muted));content.Children.Add(header);
                 switch(block.Type)
                 {
+                    case "app":
+                        content.Children.Add(UI.Text("Name",11,UI.Muted));content.Children.Add(Field("App name",block.Text,v=>block.Text=v));
+                        content.Children.Add(UI.Text(block.Path.Length>0?block.Path:"No app chosen",11,UI.Muted));
+                        var pick=UI.Button("Choose app…",()=>
+                        {
+                            var dialog=new OpenFileDialog{Filter="Apps and shortcuts (*.exe;*.lnk)|*.exe;*.lnk",DereferenceLinks=false,InitialDirectory=Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms)};
+                            if(dialog.ShowDialog(window)!=true)return;
+                            if(!CustomPage.IsAppPath(dialog.FileName)){status.Text="Choose an .exe or a shortcut stored on this computer.";return;}
+                            block.Path=dialog.FileName;if(block.Text.Length==0)block.Text=Path.GetFileNameWithoutExtension(dialog.FileName);Editors();Changed();
+                        });
+                        pick.HorizontalAlignment=HorizontalAlignment.Left;pick.Margin=new(0,6,0,0);content.Children.Add(pick);break;
+                    case "greeting":content.Children.Add(UI.Text("Your name (optional)",11,UI.Muted));content.Children.Add(Field("Name",block.Text,v=>block.Text=v));break;
                     case "heading":content.Children.Add(Field("Heading",block.Text,v=>block.Text=v));break;
                     case "text":content.Children.Add(Field("Text",block.Text,v=>block.Text=v,true));break;
                     case "link":
@@ -81,8 +142,8 @@ internal static class PageCreator
         bool Save()
         {
             page.Title=title.Text;
-            var invalid=page.Blocks.FirstOrDefault(b=>b.Type=="link" && !CustomPage.IsWebLink(b.Url) || b.Type=="countdown" && !CustomPage.TryDate(b.Date,out _));
-            if(invalid!=null){status.Text=invalid.Type=="link"?"Enter a complete http or https address for every link.":"Enter every countdown date as YYYY-MM-DD.";return false;}
+            var invalid=page.Blocks.FirstOrDefault(b=>b.Type=="link" && !CustomPage.IsWebLink(b.Url) || b.Type=="countdown" && !CustomPage.TryDate(b.Date,out _) || b.Type=="app" && !CustomPage.IsAppPath(b.Path));
+            if(invalid!=null){status.Text=invalid.Type=="link"?"Enter a complete http or https address for every link.":invalid.Type=="app"?"Choose an app for every shortcut.":"Enter every countdown date as YYYY-MM-DD.";return false;}
             var dialog=new SaveFileDialog{Filter=CustomPage.FileFilter,DefaultExt=CustomPage.Extension,FileName=string.Concat(page.Title.Split(Path.GetInvalidFileNameChars()))};
             if(dialog.ShowDialog(window)!=true)return false;
             try
@@ -123,10 +184,18 @@ internal static class PageCreator
         }
         var top=new StackPanel();top.Children.Add(files);var label=UI.Text("Page title",11,UI.Muted);label.Margin=new(0,10,0,4);top.Children.Add(label);top.Children.Add(title);top.Children.Add(adds);
         var left=new DockPanel{Margin=new(20,18,12,10)};DockPanel.SetDock(top,Dock.Top);left.Children.Add(top);left.Children.Add(new ScrollViewer{Content=editors,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
-        var island=new Border{Background=Brushes.Black,CornerRadius=new(26),Padding=new(18),Margin=new(8,18,20,10),VerticalAlignment=VerticalAlignment.Top,Child=new ScrollViewer{Content=preview,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=520}};
-        var grid=new Grid();grid.ColumnDefinitions.Add(new(){Width=new GridLength(1,GridUnitType.Star)});grid.ColumnDefinitions.Add(new(){Width=new GridLength(400)});grid.RowDefinitions.Add(new());grid.RowDefinitions.Add(new(){Height=GridLength.Auto});
+        var island=new Border{Width=400,Background=Brushes.Black,CornerRadius=new(26),Padding=new(18),Margin=new(8,18,20,10),VerticalAlignment=VerticalAlignment.Top,Child=new ScrollViewer{Content=preview,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=540}};
+        var grid=new Grid();grid.ColumnDefinitions.Add(new(){Width=new GridLength(1,GridUnitType.Star)});grid.ColumnDefinitions.Add(new(){Width=new GridLength(428)});grid.RowDefinitions.Add(new());grid.RowDefinitions.Add(new(){Height=GridLength.Auto});
         grid.Children.Add(left);Grid.SetColumn(island,1);grid.Children.Add(island);status.Margin=new(20,0,20,14);Grid.SetRow(status,1);Grid.SetColumnSpan(status,2);grid.Children.Add(status);
         window.Content=grid;window.Closing+=(_,e)=>e.Cancel=!Discard();
         Editors();Preview();return window;
+    }
+    private static Thumb Handle(Cursor cursor,string border,string fill)
+    {
+        var face=new FrameworkElementFactory(typeof(Border));
+        face.SetValue(Border.BorderThicknessProperty,new Thickness(1));
+        face.SetValue(Border.BorderBrushProperty,new TemplateBindingExtension(Control.BorderBrushProperty));
+        face.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Control.BackgroundProperty));
+        return new Thumb{Cursor=cursor,BorderBrush=UI.Brush(border),Background=UI.Brush(fill),Template=new ControlTemplate(typeof(Thumb)){VisualTree=face}};
     }
 }

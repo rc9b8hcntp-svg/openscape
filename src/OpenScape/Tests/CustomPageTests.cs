@@ -14,6 +14,9 @@ internal static class CustomPageTests
         test("Custom page round trip",copy.Id==page.Id && copy.Title=="Home" && copy.Blocks.Count==2 && copy.Blocks[1].Items.Count==2);
         var unsafePage=CustomPage.Parse("{\"format\":\"openscape-page\",\"id\":\"..\\\\..\\\\x\",\"blocks\":[{\"type\":\"link\",\"url\":\"file:///C:/Windows/System32/cmd.exe\"},{\"type\":\"program\"}]}");
         test("Custom page rejects programs and unsafe ids",unsafePage.Blocks.Count==1 && unsafePage.Blocks[0].Url.Length==0 && Guid.TryParseExact(unsafePage.Id,"N",out _));
+        var apps=CustomPage.Parse("{\"format\":\"openscape-page\",\"version\":2,\"blocks\":[{\"type\":\"app\",\"path\":\"C:\\\\Tools\\\\a.exe\",\"x\":900,\"y\":-5,\"width\":90},{\"type\":\"app\",\"path\":\"\\\\\\\\server\\\\a.exe\"},{\"type\":\"app\",\"path\":\"C:\\\\x.bat\"}]}");
+        test("Custom page keeps local apps only",apps.Blocks[0].Path=="C:\\Tools\\a.exe" && apps.Blocks[1].Path.Length==0 && apps.Blocks[2].Path.Length==0);
+        test("Custom page positions stay on the canvas",apps.Blocks[0].X==CustomPage.CanvasWidth-90 && apps.Blocks[0].Y==0);
         bool refused=false;try{CustomPage.Parse("{\"format\":\"other\"}");}catch(InvalidDataException){refused=true;}
         test("Custom page refuses foreign files",refused);
         string root=Path.Combine(Path.GetTempPath(),"openscape-pages-"+Guid.NewGuid().ToString("N"));
