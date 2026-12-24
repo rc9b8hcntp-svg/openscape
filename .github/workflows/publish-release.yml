@@ -59,6 +59,6 @@ jobs:
             'OpenScape-win-arm64-Setup.exe', 'OpenScape-win-arm64-Portable.zip',
             'OpenScape-Notices.zip', 'SHA256SUMS') | ForEach-Object { Join-Path $release $_ }
           $notes = "docs/releases/$env:TAG.md"
-          $notesArguments = if (Test-Path -LiteralPath $notes) { @('--notes-file', $notes) } else { @('--generate-notes') }
+          $notesArguments = @(if (Test-Path -LiteralPath $notes) { '--notes-file', $notes } else { '--generate-notes' })
           gh release create $env:TAG --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "OpenScape $env:TAG" --latest @notesArguments @assets
           if ($LASTEXITCODE -ne 0) { throw 'Publishing failed.' }
