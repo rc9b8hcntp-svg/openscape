@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -21,7 +22,9 @@ internal static class PageCreator
     }
     internal static Window CreateWindow()
     {
-        var page=new CustomPage();bool dirty=false,loading=false;
+        var page=new CustomPage();bool dirty=false,loading=false,hover=false;
+        // The view being edited: the opened page or the hover one.
+        List<PageBlock> Current()=>hover?page.HoverBlocks:page.Blocks;
         var window=new Window{Title="OpenScape Page Creator",Width=1000,Height=680,MinWidth=820,MinHeight=480,WindowStartupLocation=WindowStartupLocation.CenterScreen,Background=UI.Brush("#101114")};
         window.Icon=System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Assets/island.ico"));window.SourceInitialized+=(_,_)=>Native.DarkTitleBar(window);
         var title=UI.Input("Page title",page.Title);title.MaxLength=CustomPage.MaxTitle;
@@ -39,8 +42,8 @@ internal static class PageCreator
             {
                 var view=View(block,0);CustomPageView.Zoom(view,block);view.Measure(new Size(block.Width??CustomPage.CanvasWidth,double.PositiveInfinity));return Math.Max(view.DesiredSize.Height,24);
             }
-            double bottom=page.Blocks.Where(b=>b.Y!=null).Select(b=>b.Y!.Value+Height(b)+10).DefaultIfEmpty(0).Max();
-            foreach(var block in page.Blocks)
+            double bottom=Current().Where(b=>b.Y!=null).Select(b=>b.Y!.Value+Height(b)+10).DefaultIfEmpty(0).Max();
+            foreach(var block in Current())
             {
                 // New zones leave room to be moved sideways.
                 block.Width??=block.Type=="app"?90:block.Type=="separator"?CustomPage.CanvasWidth:CustomPage.CanvasWidth/2;block.X??=0;
@@ -53,10 +56,24 @@ internal static class PageCreator
         void Preview()
         {
             Arrange();canvas.Children.Clear();preview.Children.Clear();
-            var heading=UI.Text(page.Title,19);heading.FontWeight=FontWeights.SemiBold;heading.Margin=new(0,0,0,10);preview.Children.Add(heading);preview.Children.Add(canvas);
-            for(int i=0;i<page.Blocks.Count;i++)
+            // The canvas may still be inside the frame of the previous hover preview.
+            if(canvas.Parent is Panel owner)owner.Children.Remove(canvas);
+            canvas.MinHeight=hover?CustomPage.HoverCanvasHeight:300;
+            if(hover)
             {
-                var block=page.Blocks[i];int index=i;
+                // The frame shows the room available in hover.
+                var area=new Grid();area.Children.Add(canvas);
+                area.Children.Add(new Border{Height=CustomPage.HoverCanvasHeight,VerticalAlignment=VerticalAlignment.Top,BorderThickness=new(1),BorderBrush=UI.Brush("#5B9DFF"),IsHitTestVisible=false});
+                preview.Children.Add(area);
+                preview.Children.Add(UI.Text("Hover view: keep zones inside the frame, or they are shrunk to fit.",11,UI.Muted));
+            }
+            else
+            {
+                var heading=UI.Text(page.Title,19);heading.FontWeight=FontWeights.SemiBold;heading.Margin=new(0,0,0,10);preview.Children.Add(heading);preview.Children.Add(canvas);
+            }
+            for(int i=0;i<Current().Count;i++)
+            {
+                var block=Current()[i];int index=i;
                 var holder=new Grid{MinHeight=28};CustomPageView.Place(holder,block);
                 var view=View(block,index);view.IsHitTestVisible=false;view.VerticalAlignment=VerticalAlignment.Top;view.HorizontalAlignment=HorizontalAlignment.Left;CustomPageView.Zoom(view,block);holder.Children.Add(view);
                 var drag=Handle(Cursors.SizeAll,block==selected?"#5B9DFF":"#25FFFFFF","#00000000");UI.Named(drag,"Move "+block.Type);
@@ -98,13 +115,13 @@ internal static class PageCreator
         void Editors()
         {
             editors.Children.Clear();
-            for(int i=0;i<page.Blocks.Count;i++)
+            for(int i=0;i<Current().Count;i++)
             {
-                int index=i;var block=page.Blocks[i];var content=new StackPanel();
+                int index=i;var block=Current()[i];var content=new StackPanel();
                 var header=new DockPanel();
-                void Move(int delta){int to=index+delta;if(to<0 || to>=page.Blocks.Count)return;(page.Blocks[index],page.Blocks[to])=(page.Blocks[to],page.Blocks[index]);Editors();Changed();}
-                var up=UI.Button("↑",()=>Move(-1));UI.Named(up,"Move up");up.IsEnabled=i>0;var down=UI.Button("↓",()=>Move(1));UI.Named(down,"Move down");down.IsEnabled=i<page.Blocks.Count-1;
-                var tools=UI.Row(up,down,UI.Button("Remove",()=>{page.Blocks.RemoveAt(index);Editors();Changed();}));DockPanel.SetDock(tools,Dock.Right);header.Children.Add(tools);
+                void Move(int delta){int to=index+delta;if(to<0 || to>=Current().Count)return;(Current()[index],Current()[to])=(Current()[to],Current()[index]);Editors();Changed();}
+                var up=UI.Button("↑",()=>Move(-1));UI.Named(up,"Move up");up.IsEnabled=i>0;var down=UI.Button("↓",()=>Move(1));UI.Named(down,"Move down");down.IsEnabled=i<Current().Count-1;
+                var tools=UI.Row(up,down,UI.Button("Remove",()=>{Current().RemoveAt(index);Editors();Changed();}));DockPanel.SetDock(tools,Dock.Right);header.Children.Add(tools);
                 header.Children.Add(UI.Text(char.ToUpperInvariant(block.Type[0])+block.Type[1..],12,UI.Muted));content.Children.Add(header);
                 switch(block.Type)
                 {
@@ -153,8 +170,8 @@ internal static class PageCreator
         bool Save()
         {
             page.Title=title.Text;
-            var invalid=page.Blocks.FirstOrDefault(b=>b.Type=="link" && !CustomPage.IsWebLink(b.Url) || b.Type=="countdown" && !CustomPage.TryDate(b.Date,out _) || b.Type=="app" && !CustomPage.IsAppPath(b.Path));
-            if(invalid!=null){status.Text=invalid.Type=="link"?"Enter a complete http or https address for every link.":invalid.Type=="app"?"Choose an app for every shortcut.":"Enter every countdown date as YYYY-MM-DD.";return false;}
+            var invalid=page.Blocks.Concat(page.HoverBlocks).FirstOrDefault(b=>b.Type=="link" && !CustomPage.IsWebLink(b.Url) || b.Type=="countdown" && !CustomPage.TryDate(b.Date,out _) || b.Type=="app" && !CustomPage.IsAppPath(b.Path));
+            if(invalid!=null){status.Text=invalid.Type=="link"?"Enter a complete http or https address for every link.":invalid.Type=="app"?"Choose an app for every shortcut.":"Enter every countdown date as YYYY-MM-DD.";if(page.HoverBlocks.Contains(invalid)!=hover)status.Text+=" Check the "+(hover?"opened":"hover")+" view.";return false;}
             var dialog=new SaveFileDialog{Filter=CustomPage.FileFilter,DefaultExt=CustomPage.Extension,FileName=string.Concat(page.Title.Split(Path.GetInvalidFileNameChars()))};
             if(dialog.ShowDialog(window)!=true)return false;
             try
@@ -183,17 +200,27 @@ internal static class PageCreator
                 catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or InvalidDataException){status.Text=ex.Message;}
             }),
             UI.Button("Save page…",()=>Save(),true));
+        // Each view has its own zones.
+        Button opened=null!,hovered=null!;
+        void Mode(bool value)
+        {
+            hover=value;selected=null;
+            opened.Opacity=hover?.5:1;hovered.Opacity=hover?1:.5;
+            loading=true;Editors();loading=false;Preview();
+        }
+        opened=UI.Button("Opened view",()=>Mode(false));hovered=UI.Button("Hover view",()=>Mode(true));hovered.Opacity=.5;
+        var modes=UI.Row(opened,hovered);modes.Margin=new(0,10,0,0);
         var adds=new WrapPanel{Margin=new(0,8,0,8)};
         foreach(string type in CustomPage.Types)
         {
             string kind=type;var add=UI.Button("+ "+char.ToUpperInvariant(kind[0])+kind[1..],()=>
             {
-                if(page.Blocks.Count>=CustomPage.MaxBlocks){status.Text=$"A page holds up to {CustomPage.MaxBlocks} blocks.";return;}
-                page.Blocks.Add(new PageBlock{Type=kind,Date=kind=="countdown"?DateTime.Today.AddDays(7).ToString("yyyy-MM-dd"):""});Editors();Changed();
+                if(Current().Count>=CustomPage.MaxBlocks){status.Text=$"A page holds up to {CustomPage.MaxBlocks} blocks.";return;}
+                Current().Add(new PageBlock{Type=kind,Date=kind=="countdown"?DateTime.Today.AddDays(7).ToString("yyyy-MM-dd"):""});Editors();Changed();
             });
             add.Margin=new(0,0,6,6);adds.Children.Add(add);
         }
-        var top=new StackPanel();top.Children.Add(files);var label=UI.Text("Page title",11,UI.Muted);label.Margin=new(0,10,0,4);top.Children.Add(label);top.Children.Add(title);top.Children.Add(adds);
+        var top=new StackPanel();top.Children.Add(files);var label=UI.Text("Page title",11,UI.Muted);label.Margin=new(0,10,0,4);top.Children.Add(label);top.Children.Add(title);top.Children.Add(modes);top.Children.Add(adds);
         var left=new DockPanel{Margin=new(20,18,12,10)};DockPanel.SetDock(top,Dock.Top);left.Children.Add(top);left.Children.Add(new ScrollViewer{Content=editors,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
         var island=new Border{Width=400,Background=Brushes.Black,CornerRadius=new(26),Padding=new(18),Margin=new(8,18,20,10),VerticalAlignment=VerticalAlignment.Top,Child=new ScrollViewer{Content=preview,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=540}};
         var grid=new Grid();grid.ColumnDefinitions.Add(new(){Width=new GridLength(1,GridUnitType.Star)});grid.ColumnDefinitions.Add(new(){Width=new GridLength(428)});grid.RowDefinitions.Add(new());grid.RowDefinitions.Add(new(){Height=GridLength.Auto});

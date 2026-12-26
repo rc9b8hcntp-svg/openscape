@@ -49,12 +49,21 @@ public sealed partial class OverlayWindow
     private void InvalidateHoverDeck(){hoverDeckCache=null;if(peekInitialized && peeking && !assistantPeeking){PreparePeekDeck();UpdatePeek();}}
     private string[] PeekPages()
     {
-        var ids=hoverDeckCache??=HoverPagePolicy.Pages(app.Settings);
+        var ids=hoverDeckCache??=HoverPagePolicy.Pages(app.Settings).Concat(HoverCustomPageIds()).ToArray();
 
         if((fileDragActive || shelfDropBrowsing) && !ids.Contains("files"))ids=ids.Append("files").ToArray();
         return ids;
     }
-    private static string PeekName(string id)=>id=="media"?"Music":Settings.Names.GetValueOrDefault(id)??id;
+    private string PeekName(string id)=>IsCustomPage(id)?PageName(id):id=="media"?"Music":Settings.Names.GetValueOrDefault(id)??id;
+    private void AddPeekDot(string id)
+    {var dot=PlainPeekButton("Show "+PeekName(id)+" preview",()=>SelectPeek(id));dot.Width=14;dot.Height=22;dot.Content=new Border{Width=4,Height=4,CornerRadius=new(2),Background=Brushes.White,Opacity=.3};peekDots[id]=dot;}
+    // Custom pages can be imported again or removed: their hover view and dot are rebuilt.
+    private void RefreshCustomPeeks()
+    {
+        foreach(var id in peekViews.Keys.Where(IsCustomPage).ToArray()){peekViewport.Children.Remove(peekViews[id]);peekViews.Remove(id);peekMoves.Remove(id);}
+        foreach(var id in peekDots.Keys.Where(IsCustomPage).ToArray()){peekDotStrip.Children.Remove(peekDots[id]);peekDots.Remove(id);}
+        InvalidateHoverDeck();
+    }
     private bool peekInitialized;
     private void EnsurePeekDeck(){if(peekInitialized)return;peekInitialized=true;InitializePeekDeck();}
     private void InitializePeekDeck()
@@ -70,10 +79,7 @@ public sealed partial class OverlayWindow
         peekVolume=new Slider{Minimum=0,Maximum=100,Height=26,Margin=new(7,0,9,0),VerticalAlignment=VerticalAlignment.Center};UI.Named(peekVolume,"Preview volume");peekVolume.ValueChanged+=(_,_)=>{if(!updating){app.Audio.SetVolume(peekVolume.Value/100);}};Grid.SetColumn(peekVolume,3);controls.Children.Add(peekVolume);Grid.SetColumn(output,4);controls.Children.Add(output);var mixerButton=PeekIcon("mixer","Open mixer from preview",OpenMixer);Grid.SetColumn(mixerButton,5);controls.Children.Add(mixerButton);Grid.SetRow(controls,3);Grid.SetColumnSpan(controls,3);peekMedia.Children.Add(controls);AddPeekView("media",peekMedia);
         var footer=new Grid{Margin=new(0,2,0,0)};peekFooter=footer;footer.ColumnDefinitions.Add(new(){Width=new GridLength(50)});footer.ColumnDefinitions.Add(new());footer.ColumnDefinitions.Add(new(){Width=new GridLength(48)});footer.ColumnDefinitions.Add(new(){Width=new GridLength(74)});footer.Children.Add(peekPageName);
         var dots=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};peekDotStrip=dots;Grid.SetColumn(dots,1);footer.Children.Add(dots);
-        foreach(var id in HoverPagePolicy.Ids)
-        {
-            var dot=PlainPeekButton("Show "+PeekName(id)+" preview",()=>SelectPeek(id));dot.Width=14;dot.Height=22;dot.Content=new Border{Width=4,Height=4,CornerRadius=new(2),Background=Brushes.White,Opacity=.3};peekDots[id]=dot;dots.Children.Add(dot);
-        }
+        foreach(var id in HoverPagePolicy.Ids){AddPeekDot(id);dots.Children.Add(peekDots[id]);}
         var arrows=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};peekPrevious=PeekArrow(false,()=>NavigatePeek(-1));peekNext=PeekArrow(true,()=>NavigatePeek(1));arrows.Children.Add(peekPrevious);arrows.Children.Add(peekNext);Grid.SetColumn(arrows,2);footer.Children.Add(arrows);var detachTools=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
         var handle=new Thumb{Width=18,Height=22,Cursor=Cursors.SizeAll,Background=Brushes.Transparent,ToolTip="Drag to detach this preview"};var grip=new FrameworkElementFactory(typeof(Border));grip.SetValue(WidthProperty,12d);grip.SetValue(HeightProperty,3d);grip.SetValue(Border.CornerRadiusProperty,new CornerRadius(1.5));grip.SetValue(Border.BackgroundProperty,UI.Brush("#8B8D94"));handle.Template=new ControlTemplate(typeof(Thumb)){VisualTree=grip};UI.Named(handle,"Drag preview out");Point detachStart=default;bool detached=false;handle.DragStarted+=(_,_)=>{detachStart=Mouse.GetPosition(this);detached=false;};handle.DragDelta+=(_,_)=>{if(!detached && (Mouse.GetPosition(this)-detachStart).Length>10){detached=true;var location=PointToScreen(Mouse.GetPosition(this));var kind=peekId;handle.CancelDrag();Collapse();app.Previews?.OpenAt(kind,location,true);}};detachTools.Children.Add(handle);
         var detach=PlainPeekButton("Detach preview",()=>{var location=PointToScreen(new Point((ActualWidth-PeekWidth)/2+24,app.Settings.Height+24));var kind=peekId;Collapse();app.Previews?.OpenAt(kind,location,false);});detach.Content="Detach";detach.FontSize=10;detach.Width=52;detachTools.Children.Add(detach);Grid.SetColumn(detachTools,3);footer.Children.Add(detachTools);detachTools.Tag="detach";
@@ -112,7 +118,8 @@ public sealed partial class OverlayWindow
     private void EnsurePeekView(string id)
     {
         if(peekViews.ContainsKey(id))return;
-        if(id is "timer" or "focus")AddPeekClock(id);
+        if(IsCustomPage(id))AddPeekView(id,BuildCustomHover(id));
+        else if(id is "timer" or "focus")AddPeekClock(id);
         else
         {
             var view=id switch
@@ -132,7 +139,7 @@ public sealed partial class OverlayWindow
         peekPanel.Width=peekViewport.Width=PeekWidth;foreach(var view in peekViews.Values)view.Width=PeekWidth;ApplyPeekGeometry();hoverDelay.Interval=TimeSpan.FromMilliseconds(app.Settings.HoverDelayMs);detailDelay.Interval=TimeSpan.FromMilliseconds(app.Settings.HoverDetailDelayMs);
         if(automaticPreview && ids.Contains(previewKind))peekId=previewKind;
         else if(!ids.Contains(peekId))peekId=ids[0];
-        peekDotStrip.Children.Clear();foreach(var id in ids)if(peekDots.TryGetValue(id,out var dot))peekDotStrip.Children.Add(dot);
+        peekDotStrip.Children.Clear();foreach(var id in ids){if(!peekDots.ContainsKey(id))AddPeekDot(id);peekDotStrip.Children.Add(peekDots[id]);}
         LayoutPeek(0,false);UpdatePeekDeck();
         outside?.Dispose();outside=DiagnosticRun?null:new OutsideClick(this,Collapse,p=>surface.Contour.FillContains(p) || audioMenu?.IsOpen==true);
     }
@@ -201,6 +208,7 @@ public sealed partial class OverlayWindow
     internal void OpenPeekPage()
     {
         if(assistantPeeking){OpenAssistant();return;}
+        if(IsCustomPage(peekId)){var custom=peekId;LeaveAssistantPanel();Reveal(true);SelectPage(custom,false);return;}
         if(!HoverPagePolicy.Available(app.Settings,peekId))return;
         if(HoverPagePolicy.IsTool(peekId)){ShowTools(peekId);return;}
         OpenHoverPanel(peekId);

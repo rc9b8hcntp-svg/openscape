@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace OpenScape;
 
@@ -15,6 +16,13 @@ public sealed partial class OverlayWindow
             try{CustomPageView.OpenWebLink(url);Collapse();}
             catch(Exception ex){app.Store.Log(ex);app.Notify("Could not open link",ex.Message);}
         },path=>OpenPageApp(page.Id,path));
+    private string[] HoverCustomPageIds()=>app.Pages.All.Where(p=>p.HoverBlocks.Count>0).Select(p=>CustomPagePrefix+p.Id).ToArray();
+    private FrameworkElement BuildCustomHover(string id)
+        =>app.Pages.Find(id[CustomPagePrefix.Length..]) is {} page?CustomPageView.BuildHover(page,item=>app.Pages.IsTicked(page.Id,item),(item,value)=>app.Pages.SetTicked(page.Id,item,value),url=>
+        {
+            try{CustomPageView.OpenWebLink(url);Collapse();}
+            catch(Exception ex){app.Store.Log(ex);app.Notify("Could not open link",ex.Message);}
+        },path=>OpenPageApp(page.Id,path)):new Border();
     // A page may come from someone else: the first start of each app is confirmed here.
     private void OpenPageApp(string pageId,string path)
     {
@@ -34,6 +42,7 @@ public sealed partial class OverlayWindow
     private void CustomPagesChanged()
     {
         bodyDirty=true;
+        RefreshCustomPeeks();
         if(expanded){EnsureBody();ResizeToolPanel();}
     }
 }

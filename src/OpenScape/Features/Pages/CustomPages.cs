@@ -33,11 +33,13 @@ internal sealed class CustomPage
     public string Id {get;set;}=Guid.NewGuid().ToString("N");
     public string Title {get;set;}="My page";
     public List<PageBlock> Blocks {get;set;}=new();
+    // The small view shown when the pointer hovers the island. Empty: the page is not in hover.
+    public List<PageBlock> HoverBlocks {get;set;}=new();
 
     internal const string Extension=".openscape-page";
     internal const string FileFilter="OpenScape page (*.openscape-page)|*.openscape-page";
     internal const int MaxTitle=40,MaxBlocks=40,MaxText=4000,MaxItems=30,MaxImageBytes=2*1024*1024,MaxFileBytes=8*1024*1024;
-    internal const double CanvasWidth=360,MinBlockWidth=60,MaxY=4000,MinScale=0.4,MaxScale=4;
+    internal const double CanvasWidth=360,MinBlockWidth=60,MaxY=4000,MinScale=0.4,MaxScale=4,HoverCanvasHeight=124;
     internal static readonly string[] Types={"heading","text","link","app","checklist","image","clock","date","greeting","countdown","battery","cpu","memory","separator"};
     private static readonly JsonSerializerOptions Json=new(){PropertyNameCaseInsensitive=true,WriteIndented=true};
 
@@ -70,8 +72,9 @@ internal sealed class CustomPage
         // The identifier becomes a file name, so anything other than a plain GUID is replaced.
         Id=Guid.TryParseExact(Id,"N",out var id)?id.ToString("N"):Guid.NewGuid().ToString("N");
         Title=Limit(Title,MaxTitle).Trim();if(Title.Length==0)Title="My page";
-        Blocks=(Blocks??new()).Where(b=>b!=null && Types.Contains(b.Type)).Take(MaxBlocks).ToList();
-        foreach(var block in Blocks)
+        static List<PageBlock> Known(List<PageBlock>? blocks)=>(blocks??new()).Where(b=>b!=null && Types.Contains(b.Type)).Take(MaxBlocks).ToList();
+        Blocks=Known(Blocks);HoverBlocks=Known(HoverBlocks);
+        foreach(var block in Blocks.Concat(HoverBlocks))
         {
             block.Text=Limit(block.Text,MaxText);
             block.Url=IsWebLink(block.Url) && block.Url.Length<=2048?block.Url:"";
