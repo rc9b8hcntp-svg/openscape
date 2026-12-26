@@ -1,8 +1,14 @@
 name: Publish release
 
-# Run by hand from Actions. Publishes v<Version of OpenScape.csproj> from main.
+# Run by hand from Actions. Publishes the chosen version from main
+# (empty field: <Version> of OpenScape.csproj).
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish, e.g. 2.29.0 (empty: version of OpenScape.csproj)'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -26,14 +32,26 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
         run: |
           [xml]$project = Get-Content -LiteralPath src/OpenScape/OpenScape.csproj
-          $tag = 'v' + "$($project.Project.PropertyGroup.Version)".Trim()
+          $current = "$($project.Project.PropertyGroup.Version)".Trim()
+          $version = "$env:VERSION".Trim() -replace '^v', ''
+          if (!$version) { $version = $current }
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid version '$version'. Expected MAJOR.MINOR.PATCH." }
+          $tag = "v$version"
           $releases = gh release list --repo $env:GITHUB_REPOSITORY --limit 1000 --json tagName --jq '.[].tagName'
           if ($LASTEXITCODE -ne 0) { throw 'Could not list existing releases.' }
           $tags = git ls-remote --tags origin "refs/tags/$tag"
           if ($LASTEXITCODE -ne 0) { throw 'Could not list existing tags.' }
-          if ($releases -contains $tag -or $tags) { throw "$tag already exists. Raise <Version> in OpenScape.csproj first." }
+          if ($releases -contains $tag -or $tags) { throw "$tag already exists. Choose another version." }
+          # The build reads <Version>, so write the chosen one into this checkout.
+          if ($version -ne $current) {
+            $path = 'src/OpenScape/OpenScape.csproj'
+            $text = Get-Content -LiteralPath $path -Raw
+            $text = $text -replace '<Version>[^<]*</Version>', "<Version>$version</Version>"
+            Set-Content -LiteralPath $path -Value $text -NoNewline
+          }
           "TAG=$tag" >> $env:GITHUB_ENV
       - uses: actions/setup-dotnet@v6.0.0
         with:
