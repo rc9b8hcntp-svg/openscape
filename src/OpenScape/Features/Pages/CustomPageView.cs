@@ -32,6 +32,19 @@ internal static class CustomPageView
         if(free)panel.Children.Add(new Viewbox{Child=canvas,StretchDirection=StretchDirection.DownOnly,HorizontalAlignment=HorizontalAlignment.Left});
         return panel;
     }
+    // The hover view has a fixed height and no title; taller content is shrunk to fit.
+    internal static FrameworkElement BuildHover(CustomPage page,Func<string,bool> isTicked,Action<string,bool> tick,Action<string> openLink,Action<string> openApp)
+    {
+        var canvas=new PageCanvas{Width=CustomPage.CanvasWidth,MinHeight=CustomPage.HoverCanvasHeight};
+        for(int index=0;index<page.HoverBlocks.Count;index++)
+        {
+            var block=page.HoverBlocks[index];
+            // Offset indexes keep hover checklists apart from the ones of the opened page.
+            if(Element(block,CustomPage.MaxBlocks+index,isTicked,tick,openLink,openApp) is not {} view)continue;
+            Place(view,block);Zoom(view,block);canvas.Children.Add(view);
+        }
+        return new Border{Child=new Viewbox{Child=canvas,StretchDirection=StretchDirection.DownOnly,VerticalAlignment=VerticalAlignment.Top}};
+    }
     internal static void Place(FrameworkElement view,PageBlock block)
     {
         view.Width=block.Width??CustomPage.CanvasWidth;
