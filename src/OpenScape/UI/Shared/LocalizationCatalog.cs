@@ -23,6 +23,7 @@ internal static partial class LocalizationCatalog
         {
             ("en", "English", new Dictionary<string, string>(StringComparer.Ordinal)),
             ("es", "Español", Spanish),
+            ("fr", "Français", French),
             ("id", "Bahasa Indonesia", Indonesian),
             ("ru", "Русский", Russian),
             ("uk", "Українська", Ukrainian),

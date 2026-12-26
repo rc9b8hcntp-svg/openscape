@@ -82,6 +82,6 @@ internal sealed partial class AssistantProviderSettings
             }
             catch(Exception ex){result.Text="Could not save Hermes connection: "+ex.Message;Feedback(result.Text,true);}
         };
-        p.Unloaded+=(_,_)=>{pending?.Cancel();secret.Clear();};hermesSetup=new Expander{Header="Connect Hermes · guided setup",Content=p,Margin=new(0,12,0,10)};return hermesSetup;
+        p.Unloaded+=(_,_)=>{pending?.Cancel();secret.Clear();};hermesSetup=new Expander{Header=Localization.Extra("Connect Hermes · guided setup"),Content=p,Margin=new(0,12,0,10)};return hermesSetup;
     }
 }

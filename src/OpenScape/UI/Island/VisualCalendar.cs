@@ -15,7 +15,7 @@ public sealed partial class OverlayWindow
             var icon=Icons.Create("chevron",9,UI.Muted);icon.RenderTransformOrigin=new(.5,.5);icon.RenderTransform=new RotateTransform(forward?-90:90);button.Content=icon;button.Width=26;button.MinHeight=30;button.Padding=new(6);button.Margin=new(0,0,4,0);button.Background=Brushes.Transparent;button.IsEnabled=forward?calendarMonth.Year<9999 || calendarMonth.Month<12:calendarMonth>DateTime.MinValue;return button;
         }
         var today=UI.Button("Today",()=>{calendarDay=DateTime.Today;calendarMonth=new(calendarDay.Year,calendarDay.Month,1);calendarMonthExpanded=false;RefreshTools();});today.Padding=new(8,4,8,4);today.Margin=new(2,0,6,0);today.Background=Brushes.Transparent;today.MinHeight=30;today.FontSize=11;
-        var add=UI.Button("Add local event",()=>{calendarEditing=true;RefreshTools();});add.Content="Add event";add.MinHeight=30;add.Padding=new(10,4,10,4);add.Margin=new(0);add.FontSize=11;
+        var add=UI.Button("Add local event",()=>{calendarEditing=true;RefreshTools();});add.Content=Localization.Extra("Add event");add.MinHeight=30;add.Padding=new(10,4,10,4);add.Margin=new(0);add.FontSize=11;
         return MinimalWidgets.Header(month,UI.Row(Arrow(false),Arrow(true),today,add));
     }
     private FrameworkElement CalendarWeek()

@@ -122,7 +122,7 @@ internal static class LyricsFiles
     internal static string Import(App app,Window? owner)
     {
         if(!app.Lyrics.CanUse(app.Media))return "Select a music session with track details and a playback timeline first.";
-        var dialog=new Microsoft.Win32.OpenFileDialog{Title="Timed lyrics for the current track",Filter="Timed lyrics (*.lrc)|*.lrc"};if(dialog.ShowDialog(owner)!=true)return "No file chosen.";
+        var dialog=new Microsoft.Win32.OpenFileDialog{Title=Localization.Extra("Timed lyrics for the current track"),Filter="Timed lyrics (*.lrc)|*.lrc"};if(dialog.ShowDialog(owner)!=true)return "No file chosen.";
         try
         {
             if(new System.IO.FileInfo(dialog.FileName).Length>512*1024)return "Choose an LRC file under 512 KB.";

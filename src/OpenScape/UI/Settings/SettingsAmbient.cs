@@ -40,7 +40,7 @@ public sealed partial class SettingsWindow
             string id=pair.Key;
             widgets.Children.Add(Check(pair.Value+" ambient",s.AmbientWidgets.Contains(id),v=>{if(v){if(!s.AmbientWidgets.Contains(id))s.AmbientWidgets.Add(id);}else s.AmbientWidgets.Remove(id);}));
         }
-        var selected=new Expander{Header="Choose widgets",Content=widgets,Margin=new(0,0,0,12),Visibility=s.AmbientScope=="Selected widgets"?Visibility.Visible:Visibility.Collapsed};
+        var selected=new Expander{Header=Localization.Extra("Choose widgets"),Content=widgets,Margin=new(0,0,0,12),Visibility=s.AmbientScope=="Selected widgets"?Visibility.Visible:Visibility.Collapsed};
         controls.Children.Add(PremiumChoice("Ambient scope",s.AmbientScope,new[]{"All widgets","Music only","Selected widgets"},v=>{s.AmbientScope=v;selected.Visibility=v=="Selected widgets"?Visibility.Visible:Visibility.Collapsed;}));controls.Children.Add(selected);
         var custom=new StackPanel{Visibility=s.AmbientColorSource.StartsWith("Custom")?Visibility.Visible:Visibility.Collapsed};
         ColorControl(custom,"Ambient custom color",s.AmbientCustomColor,v=>s.AmbientCustomColor=v,new[]{"#7AA8DC","#D9A46D","#B4A0DC","#73BFA6"});

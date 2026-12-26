@@ -82,7 +82,7 @@ internal sealed partial class AssistantProviderSettings
             if(tier.SelectedIndex==0){asrProtocol.SelectedItem="WhisperCpp";asrUrl.Text="http://127.0.0.1:8080/";asrModel.Text="tiny";tts.SelectedItem="Windows voice";}
             else{asrProtocol.SelectedItem="OpenAI-compatible";asrUrl.Text="http://127.0.0.1:8178/v1/";asrModel.Text=tier.SelectedIndex==1?"small":"large-v3-turbo";tts.SelectedItem="Kokoro / compatible";ttsUrl.Text="http://127.0.0.1:8880/v1/";ttsModel.Text="kokoro";voice.Text="af_heart";}
         };
-        local.Children.Add(new Expander{Header="Server addresses & microphone tuning",Content=advanced,Margin=new(0,12,0,10)});
+        local.Children.Add(new Expander{Header=Localization.Extra("Server addresses & microphone tuning"),Content=advanced,Margin=new(0,12,0,10)});
         local.Children.Add(UI.Text("2 · Prepare the selected services",14));
         var setupHelp=UI.Text("",11,UI.Muted);setupHelp.Margin=new(0,7,0,8);local.Children.Add(setupHelp);
         void SetupHelp()
@@ -135,17 +135,17 @@ internal sealed partial class AssistantProviderSettings
             catch(Exception ex){speechStatus.Text=ex.Message;}
         },true);p.Children.Add(saveVoice);void SaveVisibility()=>saveVoice.Visibility=mode.SelectedIndex==1?Visibility.Collapsed:Visibility.Visible;mode.SelectionChanged+=(_,_)=>SaveVisibility();SaveVisibility();
         speechStatus.Margin=new(0,8,0,10);p.Children.Add(speechStatus);
-        var streaming=new CheckBox{Content="Stream replies for faster speech",IsChecked=options.StreamReplies,Margin=new(0,6,0,8)};
-        streaming.ToolTip="Uses streamed text when your chat endpoint supports it. Saving ends the current voice session.";
+        var streaming=new CheckBox{Content=Localization.Extra("Stream replies for faster speech"),IsChecked=options.StreamReplies,Margin=new(0,6,0,8)};
+        streaming.ToolTip=Localization.Extra("Uses streamed text when your chat endpoint supports it. Saving ends the current voice session.");
         var tuning=new StackPanel();tuning.Children.Add(streaming);tuning.Children.Add(AssistantWindow.Pill("Save streaming",()=>{try{ai.SaveVoiceStreaming(streaming.IsChecked==true);Feedback("Streaming replies saved · "+(streaming.IsChecked==true?"On":"Off")+".");}catch(Exception ex){speechStatus.Text=ex.Message;}}));
-        p.Children.Add(new Expander{Header="Streaming preference",Content=tuning,Margin=new(0,12,0,8)});
+        p.Children.Add(new Expander{Header=Localization.Extra("Streaming preference"),Content=tuning,Margin=new(0,12,0,8)});
         voiceSetup=p;return p;
     }
     private void SaveLocalServer()
     {
         try
         {
-            var dialog=new Microsoft.Win32.SaveFileDialog{Title="Save optional local ASR server template",FileName="naby-local-asr.py",Filter="Python file (*.py)|*.py",AddExtension=true,DefaultExt=".py"};
+            var dialog=new Microsoft.Win32.SaveFileDialog{Title=Localization.Extra("Save optional local ASR server template"),FileName="naby-local-asr.py",Filter="Python file (*.py)|*.py",AddExtension=true,DefaultExt=".py"};
             if(dialog.ShowDialog(Window.GetWindow(this))!=true)return;
             using var stream=typeof(App).Assembly.GetManifestResourceStream("OpenScape.LocalAsrServer")??throw new IOException("The setup template is unavailable.");using var reader=new StreamReader(stream);File.WriteAllText(dialog.FileName,reader.ReadToEnd());
             speechStatus.Text="Template saved. Follow the commands above using the filename you saved. It binds to 127.0.0.1 only; models download on first use.";

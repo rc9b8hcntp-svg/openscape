@@ -39,7 +39,7 @@ public sealed partial class OverlayWindow
             intro.Margin=new(0,10,0,12);panel.Children.Add(intro);
             panel.Children.Add(UI.Button("Enable history",()=>{app.Settings.ClipboardHistory=true;app.ChangeSettings();},true));return;
         }
-        var pause=new CheckBox{Content="Pause capture",IsChecked=p.ClipboardPaused,Style=(Style)FindResource("SettingsSwitch"),MinHeight=30,Margin=new(0,8,0,4)};UI.Named(pause,"Pause capture");
+        var pause=new CheckBox{Content=Localization.Extra("Pause capture"),IsChecked=p.ClipboardPaused,Style=(Style)FindResource("SettingsSwitch"),MinHeight=30,Margin=new(0,8,0,4)};UI.Named(pause,"Pause capture");
         pause.Click+=(_,_)=>p.ClipboardPaused=pause.IsChecked==true;pause.Margin=new(0);pause.Width=140;var more=MinimalWidgets.More("Clipboard actions",("Clear history",()=>MutateUtility(p.ClearClips)),("Turn off",()=>{app.Settings.ClipboardHistory=false;app.ChangeSettings();}));var toolbar=MinimalWidgets.Header(heading,UI.Row(pause,more));toolbar.SizeChanged+=(_,_)=>{if(toolsMode=="clips" && clipboardHeader==panel){SizeClipboardViewport();Dispatcher.BeginInvoke(()=>{if(expanded && toolsMode=="clips")ResizeToolPanel();});}};panel.Children.Add(toolbar);
         Button ActionButton(string text,Action action)
         {
@@ -73,7 +73,7 @@ public sealed partial class OverlayWindow
             {
                 try
                 {
-                    var dialog=new Microsoft.Win32.SaveFileDialog{Title="Save clipboard image",Filter="PNG image (*.png)|*.png",DefaultExt=".png",AddExtension=true,FileName="Clipboard image.png",OverwritePrompt=true};
+                    var dialog=new Microsoft.Win32.SaveFileDialog{Title=Localization.Extra("Save clipboard image"),Filter="PNG image (*.png)|*.png",DefaultExt=".png",AddExtension=true,FileName="Clipboard image.png",OverwritePrompt=true};
                     if(dialog.ShowDialog(this)==true)status.Text=p.SaveClipImage(selected,dialog.FileName)?"Image saved.":"Could not save image. Check the location and try again.";
                 }
                 catch(Exception ex){app.Store.Log(ex);status.Text="Could not save image. Try another location.";}

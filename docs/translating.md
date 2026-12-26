@@ -1,6 +1,6 @@
 # Translating OpenScape
 
-OpenScape's interface is available in English, Español, Bahasa Indonesia, Русский, Українська and 한국어. Corrections and new languages are welcome, and you don't need to be a programmer: every translation is a plain line of text.
+OpenScape's interface is available in English, Español, Français, Bahasa Indonesia, Русский, Українська and 한국어. Corrections and new languages are welcome, and you don't need to be a programmer: every translation is a plain line of text.
 
 ## Where the strings live
 
@@ -10,6 +10,7 @@ All interface text is in `src/OpenScape/UI/Shared/`:
 | --- | --- |
 | `LocalizationCatalog.cs` | The list of supported languages (code, native name) |
 | `LocalizationCatalog.es.cs` | Spanish |
+| `LocalizationCatalog.fr.cs` | French |
 | `LocalizationCatalog.id.cs` | Indonesian |
 | `LocalizationCatalog.ru.cs` | Russian |
 | `LocalizationCatalog.uk.cs` | Ukrainian |

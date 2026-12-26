@@ -28,7 +28,7 @@ public sealed partial class SettingsWindow
     private FrameworkElement ClipboardExample()
     {
         var panel=new StackPanel();panel.Children.Add(UI.Heading("Smart clipboard",16));
-        var pause=new CheckBox{Content="Pause capture",IsChecked=false,Style=(Style)app.FindResource("SettingsSwitch")};panel.Children.Add(pause);
+        var pause=new CheckBox{Content=Localization.Extra("Pause capture"),IsChecked=false,Style=(Style)app.FindResource("SettingsSwitch")};panel.Children.Add(pause);
         var label=UI.Text("Image · just now",12);var marker=new Border{Width=42,Height=42,CornerRadius=new(8),Background=UI.Brush(app.Settings.ControlFill),Child=Icons.Create("image",23)};
         var row=new DockPanel{Margin=new(0,8,0,12)};marker.Margin=new(0,0,12,0);row.Children.Add(marker);row.Children.Add(label);panel.Children.Add(row);
         var kinds=new WrapPanel();panel.Children.Add(kinds);var status=UI.Text("Example items · your clipboard is untouched",10,UI.Muted);status.Margin=new(0,10,0,0);panel.Children.Add(status);
@@ -54,8 +54,8 @@ public sealed partial class SettingsWindow
         var buttonSample=UI.Button("Example button",()=>{});buttonSample.Background=UI.Brush(s.ControlFill);buttonSample.Foreground=UI.ContrastText(s.ControlFill);buttonSample.BorderBrush=UI.Brush(s.ControlBorder);buttonSample.BorderThickness=new(1);panel.Children.Add(buttonSample);
         var entry=UI.Input("Color preview input","Example input");entry.Background=UI.Brush(s.ControlFill);entry.Foreground=UI.ContrastText(s.ControlFill);entry.BorderBrush=UI.Brush(s.ControlBorder);panel.Children.Add(entry);
         var selected=UI.Button("Selected tab",()=>{});selected.Background=UI.Brush(s.SelectionFill);selected.Foreground=UI.ContrastText(s.SelectionFill);panel.Children.Add(selected);
-        var toggle=new CheckBox{Content="Pause capture",IsChecked=true,Style=(Style)app.FindResource("SettingsSwitch")};panel.Children.Add(toggle);
-        var selection=new CheckBox{Content="Selected file",IsChecked=true,Style=(Style)app.FindResource("TaskToggle")};panel.Children.Add(selection);
+        var toggle=new CheckBox{Content=Localization.Extra("Pause capture"),IsChecked=true,Style=(Style)app.FindResource("SettingsSwitch")};panel.Children.Add(toggle);
+        var selection=new CheckBox{Content=Localization.Extra("Selected file"),IsChecked=true,Style=(Style)app.FindResource("TaskToggle")};panel.Children.Add(selection);
         panel.Children.Add(UI.Text("Example controls · changes apply to the app",11,UI.Muted));return panel;
     }
 }

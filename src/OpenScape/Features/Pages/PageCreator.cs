@@ -132,7 +132,7 @@ internal static class PageCreator
                         {
                             var dialog=new OpenFileDialog{Filter="Apps and shortcuts (*.exe;*.lnk)|*.exe;*.lnk",DereferenceLinks=false,InitialDirectory=Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms)};
                             if(dialog.ShowDialog(window)!=true)return;
-                            if(!CustomPage.IsAppPath(dialog.FileName)){status.Text="Choose an .exe or a shortcut stored on this computer.";return;}
+                            if(!CustomPage.IsAppPath(dialog.FileName)){status.Text=Localization.Extra("Choose an .exe or a shortcut stored on this computer.");return;}
                             block.Path=dialog.FileName;if(block.Text.Length==0)block.Text=Path.GetFileNameWithoutExtension(dialog.FileName);Editors();Changed();
                         });
                         pick.HorizontalAlignment=HorizontalAlignment.Left;pick.Margin=new(0,6,0,0);content.Children.Add(pick);break;
@@ -155,9 +155,9 @@ internal static class PageCreator
                             if(dialog.ShowDialog(window)!=true)return;
                             try
                             {
-                                if(new FileInfo(dialog.FileName).Length>CustomPage.MaxImageBytes){status.Text="Choose a picture of 2 MB or less.";return;}
+                                if(new FileInfo(dialog.FileName).Length>CustomPage.MaxImageBytes){status.Text=Localization.Extra("Choose a picture of 2 MB or less.");return;}
                                 string data=Convert.ToBase64String(File.ReadAllBytes(dialog.FileName));
-                                if(CustomPageView.Picture(data)==null){status.Text="This picture could not be read.";return;}
+                                if(CustomPageView.Picture(data)==null){status.Text=Localization.Extra("This picture could not be read.");return;}
                                 block.Data=data;Editors();Changed();
                             }
                             catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){status.Text=ex.Message;}
@@ -171,21 +171,21 @@ internal static class PageCreator
         {
             page.Title=title.Text;
             var invalid=page.Blocks.Concat(page.HoverBlocks).FirstOrDefault(b=>b.Type=="link" && !CustomPage.IsWebLink(b.Url) || b.Type=="countdown" && !CustomPage.TryDate(b.Date,out _) || b.Type=="app" && !CustomPage.IsAppPath(b.Path));
-            if(invalid!=null){status.Text=invalid.Type=="link"?"Enter a complete http or https address for every link.":invalid.Type=="app"?"Choose an app for every shortcut.":"Enter every countdown date as YYYY-MM-DD.";if(page.HoverBlocks.Contains(invalid)!=hover)status.Text+=" Check the "+(hover?"opened":"hover")+" view.";return false;}
+            if(invalid!=null){status.Text=invalid.Type=="link"?Localization.Extra("Enter a complete http or https address for every link."):invalid.Type=="app"?Localization.Extra("Choose an app for every shortcut."):Localization.Extra("Enter every countdown date as YYYY-MM-DD.");if(page.HoverBlocks.Contains(invalid)!=hover)status.Text+=" Check the "+(hover?"opened":"hover")+" view.";return false;}
             var dialog=new SaveFileDialog{Filter=CustomPage.FileFilter,DefaultExt=CustomPage.Extension,FileName=string.Concat(page.Title.Split(Path.GetInvalidFileNameChars()))};
             if(dialog.ShowDialog(window)!=true)return false;
             try
             {
                 string json=page.Serialize();
-                if(System.Text.Encoding.UTF8.GetByteCount(json)>CustomPage.MaxFileBytes){status.Text="This page is too large (8 MB maximum). Use smaller pictures.";return false;}
-                File.WriteAllText(dialog.FileName,json);dirty=false;status.Text="Saved. In OpenScape, open Settings > Widgets & tools > Custom pages > Import.";return true;
+                if(System.Text.Encoding.UTF8.GetByteCount(json)>CustomPage.MaxFileBytes){status.Text=Localization.Extra("This page is too large (8 MB maximum). Use smaller pictures.");return false;}
+                File.WriteAllText(dialog.FileName,json);dirty=false;status.Text=Localization.Extra("Saved. In OpenScape, open Settings > Widgets & tools > Custom pages > Import.");return true;
             }
             catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){status.Text="Could not save: "+ex.Message;return false;}
         }
         bool Discard()
         {
             if(!dirty)return true;
-            var answer=MessageBox.Show(window,"Save the changes to this page?","OpenScape Page Creator",MessageBoxButton.YesNoCancel,MessageBoxImage.Question);
+            var answer=MessageBox.Show(window,Localization.Extra("Save the changes to this page?"),"OpenScape Page Creator",MessageBoxButton.YesNoCancel,MessageBoxImage.Question);
             return answer==MessageBoxResult.No || answer==MessageBoxResult.Yes && Save();
         }
         void Show(CustomPage next){loading=true;page=next;title.Text=page.Title;Editors();loading=false;dirty=false;Preview();}

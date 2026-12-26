@@ -26,7 +26,7 @@ internal sealed partial class AssistantProviderSettings
         string[] codes={"en","es","fr","de","pt","it","ja","ko","ru","ar","nl","tr","hi","vi","id"};var language=new ComboBox{ItemsSource=new[]{"English","Spanish","French","German","Portuguese","Italian","Japanese","Korean","Russian","Arabic","Dutch","Turkish","Hindi","Vietnamese","Indonesian"},SelectedIndex=Math.Max(0,Array.IndexOf(codes,original.SpeechLanguage))};Label(p,"Conversation language · must match your models",language);
         var speaker=UI.Input("Speaker ID",original.OwnSpeaker.ToString());speaker.MaxLength=3;Label(p,"Speaker ID · 0 for the default voice",speaker);
         var gpu=new CheckBox{Content=UI.Text("Use NVIDIA GPU for Whisper when available · CPU fallback included",11),IsChecked=original.ManagedGpu,Margin=new(0,12,0,8)};p.Children.Add(gpu);
-        var help=UI.Text("",10,UI.Muted);help.Margin=new(0,10,0,8);p.Children.Add(new Expander{Header="Supported file layouts",Content=help,IsExpanded=true});
+        var help=UI.Text("",10,UI.Muted);help.Margin=new(0,10,0,8);p.Children.Add(new Expander{Header=Localization.Extra("Supported file layouts"),Content=help,IsExpanded=true});
         p.Children.Add(UI.Text("An arbitrary ONNX, GGUF or safetensors file cannot run with every engine. Choose the matching exported format and support files. Model memory use and accuracy cannot be confirmed from the folder alone. For another runtime, use External ASR + TTS.",10,UI.Muted));
         var result=UI.Text("No models selected yet.",11,UI.Muted);result.Margin=new(0,10,0,8);p.Children.Add(result);var buttons=new WrapPanel();var check=AssistantWindow.Pill("Check files",()=>{});var prepare=AssistantWindow.Pill("Prepare engines & use models",()=>{},true);var cancel=AssistantWindow.Pill("Cancel setup",service.Cancel);buttons.Children.Add(check);buttons.Children.Add(prepare);buttons.Children.Add(cancel);p.Children.Add(buttons);
         bool working=false,subscribed=false;
@@ -98,8 +98,8 @@ internal sealed partial class AssistantProviderSettings
         {
             try
             {
-                if(isFile()){var dialog=new OpenFileDialog{Title="Choose local speech model",Filter=filter,CheckFileExists=true};if(dialog.ShowDialog(Window.GetWindow(this))==true)input.Text=dialog.FileName;}
-                else{var dialog=new OpenFolderDialog{Title="Choose extracted speech model folder",Multiselect=false};if(dialog.ShowDialog(Window.GetWindow(this))==true)input.Text=dialog.FolderName;}
+                if(isFile()){var dialog=new OpenFileDialog{Title=Localization.Extra("Choose local speech model"),Filter=filter,CheckFileExists=true};if(dialog.ShowDialog(Window.GetWindow(this))==true)input.Text=dialog.FileName;}
+                else{var dialog=new OpenFolderDialog{Title=Localization.Extra("Choose extracted speech model folder"),Multiselect=false};if(dialog.ShowDialog(Window.GetWindow(this))==true)input.Text=dialog.FolderName;}
             }
             catch(Exception ex){speechStatus.Text="Could not choose the model: "+ex.Message;}
         });browse.Margin=new(8,0,0,0);Grid.SetColumn(browse,1);row.Children.Add(browse);return row;

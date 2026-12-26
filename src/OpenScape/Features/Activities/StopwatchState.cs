@@ -42,7 +42,7 @@ internal sealed class StopwatchView : StackPanel
         this.app=app;Children.Add(UI.Heading("Stopwatch",13));digits.Margin=new(0,10,0,8);Typography.SetNumeralAlignment(digits,FontNumeralAlignment.Tabular);Children.Add(digits);
         toggle=UI.Button("Start",()=>{app.Session.Stopwatch.Toggle();app.SaveSession();});UI.Named(toggle,"Start, pause or resume stopwatch");
         var reset=UI.Button("Reset",()=>{app.Session.Stopwatch.Reset();app.SaveSession();});UI.Named(reset,"Reset stopwatch");
-        foreach(var button in new[]{toggle,reset}){button.FontSize=11;button.Padding=new(9,4,9,4);button.MinHeight=30;button.ToolTip="Tab to select; Space or Enter to activate";}
+        foreach(var button in new[]{toggle,reset}){button.FontSize=11;button.Padding=new(9,4,9,4);button.MinHeight=30;button.ToolTip=Localization.Extra("Tab to select; Space or Enter to activate");}
         Children.Add(UI.Row(toggle,reset));
         IsVisibleChanged+=(_,_)=>{app.Updated-=Refresh;if(IsVisible){app.Updated+=Refresh;Refresh();}};
         Refresh();

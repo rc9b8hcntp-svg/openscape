@@ -69,7 +69,7 @@ public sealed partial class SettingsWindow
         var volume=new StackPanel();AddSlider(volume,"Completion sound volume",s.CountdownSoundVolume*100,0,100,value=>s.CountdownSoundVolume=value/100,"%");
         sounds.SelectionChanged+=(_,_)=>{s.CountdownSound=sounds.SelectedItem?.ToString()??"Chime";Save();};
         var feedback=UI.Text("",11,UI.Muted);
-        var choose=UI.Button("Choose WAV…",()=>{var dialog=new Microsoft.Win32.OpenFileDialog{Filter="Wave audio (*.wav)|*.wav",Title="Choose a completion sound (up to 15 seconds)"};if(dialog.ShowDialog(this)!=true)return;s.CountdownSoundFile=dialog.FileName;s.CountdownSound="Custom";sounds.SelectedItem="Custom";path.Text=System.IO.Path.GetFileName(dialog.FileName);Save();});
+        var choose=UI.Button("Choose WAV…",()=>{var dialog=new Microsoft.Win32.OpenFileDialog{Filter="Wave audio (*.wav)|*.wav",Title=Localization.Extra("Choose a completion sound (up to 15 seconds)")};if(dialog.ShowDialog(this)!=true)return;s.CountdownSoundFile=dialog.FileName;s.CountdownSound="Custom";sounds.SelectedItem="Custom";path.Text=System.IO.Path.GetFileName(dialog.FileName);Save();});
         page.Children.Add(Section("Completion sound",sounds,volume,path,choose,UI.Button("Preview sound",()=>{app.CountdownAudio.Play(s);feedback.Text=app.CountdownAudio.LastError??"Played through your Windows output. Sound does not depend on Windows notifications.";}),feedback,UI.Text("Timer and Focus play this sound directly when their per-type notification toggle is on. It uses the current Windows output; Off silences it. Custom WAV files must be under 10 MB and at most 15 seconds. File paths are kept locally and excluded from layout exports.",11,UI.Muted)));
     }
 }

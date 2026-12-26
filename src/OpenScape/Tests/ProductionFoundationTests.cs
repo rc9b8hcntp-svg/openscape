@@ -85,9 +85,9 @@ internal static class ProductionFoundationTests
         {
             var s=new Settings{UiLanguage="invalid",AccessibilityTextScale=double.NaN,AccessibilityHighContrast=true};s.Normalize();
             Assert(s.UiLanguage=="en" && s.AccessibilityTextScale==1 && s.AccessibilityHighContrast,"Invalid accessibility preferences were not normalized.");
-            Assert(LocalizationCatalog.Languages.Select(l=>l.Code).SequenceEqual(new[]{"en","es","id","ru","uk","ko"}),"Supported UI language codes changed.");
-            Assert(LocalizationCatalog.Languages.Select(l=>l.Name).SequenceEqual(new[]{"English","Español","Bahasa Indonesia","Русский","Українська","한국어"}),"Native language names changed.");
-            foreach(string language in new[]{"es","id","ru","uk","ko","en"}){s.UiLanguage=language;s.AccessibilityTextScale=9;s.Normalize();Assert(s.UiLanguage==language && s.AccessibilityTextScale==1.5,"Valid language or text scale bound changed.");}
+            Assert(LocalizationCatalog.Languages.Select(l=>l.Code).SequenceEqual(new[]{"en","es","fr","id","ru","uk","ko"}),"Supported UI language codes changed.");
+            Assert(LocalizationCatalog.Languages.Select(l=>l.Name).SequenceEqual(new[]{"English","Español","Français","Bahasa Indonesia","Русский","Українська","한국어"}),"Native language names changed.");
+            foreach(string language in new[]{"es","fr","id","ru","uk","ko","en"}){s.UiLanguage=language;s.AccessibilityTextScale=9;s.Normalize();Assert(s.UiLanguage==language && s.AccessibilityTextScale==1.5,"Valid language or text scale bound changed.");}
             foreach(string invalid in new[]{"RU","ko-KR","ua",""," uk"}){s.UiLanguage=invalid;s.Normalize();Assert(s.UiLanguage=="en","Unsupported language code was kept: "+invalid);}
             Assert(LocalizationCatalog.Translations("xx").Count==0 && LocalizationCatalog.NativeName("xx")=="English","Unknown languages must fall back to English.");
         });

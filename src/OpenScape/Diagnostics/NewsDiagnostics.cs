@@ -144,7 +144,7 @@ internal static class NewsDiagnostics
         check("Brand signature does not collide with actions at narrow scaled widths",smallBrand.TranslatePoint(new Point(smallBrand.ActualWidth,0),view).X<=smallSettings.TranslatePoint(new Point(),view).X);
         settings.PanelScale=1;settings.PanelMaxHeight=650;settings.PanelWidth=526;
         string originalHeadline=view.Shown!.Items[0].Title;
-        foreach(string language in new[]{"en","es","id","ru","uk","ko"})
+        foreach(string language in new[]{"en","es","fr","id","ru","uk","ko"})
         {
             // Language/accessibility changes apply on restart in the product; configure
             // before constructing each fresh view to exercise the same startup state.

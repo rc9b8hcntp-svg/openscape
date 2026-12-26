@@ -34,7 +34,7 @@ internal sealed partial class AssistantProviderSettings
     private void InitializeModelPicker(Panel page)
     {
         VirtualizingPanel.SetIsVirtualizing(model,true);VirtualizingPanel.SetVirtualizationMode(model,VirtualizationMode.Recycling);model.ItemsPanel=new ItemsPanelTemplate(new FrameworkElementFactory(typeof(VirtualizingStackPanel)));
-        model.ToolTip="Paste an exact model ID, or leave empty and open the list to load models from your API. Listing is metadata only; Test connection sends one short request.";
+        model.ToolTip=Localization.Extra("Paste an exact model ID, or leave empty and open the list to load models from your API. Listing is metadata only; Test connection sends one short request.");
         model.DropDownOpened+=async(_,_)=>{if(model.Items.Count==0 && !providerBusy){bool open=await LoadModels();if(open)model.IsDropDownOpen=true;}};
         var actions=new WrapPanel();actions.Children.Add(AssistantWindow.Pill("Load model list",()=>_=LoadModels()));
         cancelConnection=AssistantWindow.Pill("Cancel check",CancelProviderRequest);cancelConnection.Visibility=Visibility.Collapsed;actions.Children.Add(cancelConnection);page.Children.Add(actions);

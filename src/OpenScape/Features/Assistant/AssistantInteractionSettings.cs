@@ -13,7 +13,7 @@ internal sealed partial class AssistantProviderSettings
     private FrameworkElement WakeWordSettings()
     {
         var p=new StackPanel();var current=ai.Options.WakeWord;
-        var enabled=new CheckBox{Content="Enable wake word on this PC",IsChecked=current.Enabled,Margin=new(0,4,0,8)};p.Children.Add(enabled);
+        var enabled=new CheckBox{Content=Localization.Extra("Enable wake word on this PC"),IsChecked=current.Enabled,Margin=new(0,4,0,8)};p.Children.Add(enabled);
         p.Children.Add(UI.Text("Say a phrase to open Naby voice and start your selected voice connection. Detection uses an installed Windows speech recognizer, separately from your ASR/TTS models.",11,UI.Muted));
         var phrase=UI.Input("Wake phrase",current.Phrase);phrase.MaxLength=64;Label(p,"Wake phrase",phrase);
         var recognizer=new ComboBox();Label(p,"Windows recognition language",recognizer);UI.Named(recognizer,"Wake recognition language");
@@ -34,7 +34,7 @@ internal sealed partial class AssistantProviderSettings
         void Refresh(){live.Text=ai.WakeStatus;pause.Content=ai.WakeArmed?"Pause wake word":"Resume wake word";pause.IsEnabled=ai.Options.Enabled && ai.Options.WakeWord.Enabled;}
         bool subscribed=false;p.Loaded+=(_,_)=>{if(!subscribed){ai.Changed+=Refresh;subscribed=true;}Refresh();};p.Unloaded+=(_,_)=>{if(subscribed){ai.Changed-=Refresh;subscribed=false;}};
         p.Children.Add(UI.Text("Enabling this keeps the default microphone listening locally while OpenScape runs. After activation, voice uses your chosen provider. End conversation returns to wake listening when enabled. Stop, Hide, screen lock and sleep pause it; resume from Options or the tray. Wake word is off by default.",10,UI.Muted));Languages();Refresh();
-        var expander=new Expander{Header="Wake word · hands-free voice",Content=p,Margin=new(0,12,0,14)};UI.Named(expander,"Wake word settings");return expander;
+        var expander=new Expander{Header=Localization.Extra("Wake word · hands-free voice"),Content=p,Margin=new(0,12,0,14)};UI.Named(expander,"Wake word settings");return expander;
     }
     private FrameworkElement WidgetNavigationSettings()
     {
@@ -47,9 +47,9 @@ internal sealed partial class AssistantProviderSettings
         void Copy(bool wsl){try{string executable=WidgetMcpExecutable();if(wsl){if(executable.Length<3 || executable[1]!=':')throw new IOException("Use the Windows setup for this installation path.");executable="/mnt/"+char.ToLowerInvariant(executable[0])+executable[2..].Replace('\\','/');}string text="mcp_servers:\n  openscape:\n    command: "+JsonSerializer.Serialize(executable)+"\n    args: [\"--widget-mcp\"]\n";Clipboard.SetText(text);status.Text="Hermes MCP setup copied. Merge it into config.yaml, then restart Hermes.";}catch(Exception ex){status.Text=ex.Message;}}
         buttons.Children.Add(AssistantWindow.Pill("Copy Hermes setup",()=>Copy(false)));buttons.Children.Add(AssistantWindow.Pill("Copy WSL setup",()=>Copy(true)));buttons.Children.Add(AssistantWindow.Pill("Save MCP config…",()=>
         {
-            try{var dialog=new Microsoft.Win32.SaveFileDialog{Title="Save OpenScape MCP setup",FileName="openscape-mcp.json",Filter="JSON (*.json)|*.json",DefaultExt=".json",AddExtension=true};if(dialog.ShowDialog(Window.GetWindow(this))!=true)return;File.WriteAllText(dialog.FileName,JsonSerializer.Serialize(new{mcpServers=new{openscape=new{command=WidgetMcpExecutable(),args=new[]{"--widget-mcp"}}}},new JsonSerializerOptions{WriteIndented=true}));status.Text="MCP config saved. Import or merge it in your local MCP client.";}catch(Exception ex){status.Text=ex.Message;}
-        }));hermes.Children.Add(buttons);hermes.Children.Add(UI.Text("The connector uses stdio and a pipe restricted to your Windows account. There is no listening network port. The Windows setup is for Hermes on this PC; the WSL setup requires Windows executable interop in WSL on the same PC.",10,UI.Muted));p.Children.Add(new Expander{Header="Connect Hermes & other MCP clients",Content=hermes,Margin=new(0,12,0,0)});
-        return new Expander{Header="Widget navigation · AI tools",Content=p,Margin=new(0,14,0,8)};
+            try{var dialog=new Microsoft.Win32.SaveFileDialog{Title=Localization.Extra("Save OpenScape MCP setup"),FileName="openscape-mcp.json",Filter="JSON (*.json)|*.json",DefaultExt=".json",AddExtension=true};if(dialog.ShowDialog(Window.GetWindow(this))!=true)return;File.WriteAllText(dialog.FileName,JsonSerializer.Serialize(new{mcpServers=new{openscape=new{command=WidgetMcpExecutable(),args=new[]{"--widget-mcp"}}}},new JsonSerializerOptions{WriteIndented=true}));status.Text="MCP config saved. Import or merge it in your local MCP client.";}catch(Exception ex){status.Text=ex.Message;}
+        }));hermes.Children.Add(buttons);hermes.Children.Add(UI.Text("The connector uses stdio and a pipe restricted to your Windows account. There is no listening network port. The Windows setup is for Hermes on this PC; the WSL setup requires Windows executable interop in WSL on the same PC.",10,UI.Muted));p.Children.Add(new Expander{Header=Localization.Extra("Connect Hermes & other MCP clients"),Content=hermes,Margin=new(0,12,0,0)});
+        return new Expander{Header=Localization.Extra("Widget navigation · AI tools"),Content=p,Margin=new(0,14,0,8)};
     }
     private static string WidgetMcpExecutable()
     {string installed=Path.Combine(Installer.InstallDirectory,"OpenScape.exe");return File.Exists(installed)?installed:Environment.ProcessPath??throw new IOException("OpenScape executable path is unavailable.");}

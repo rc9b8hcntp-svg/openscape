@@ -109,7 +109,7 @@ internal sealed class DetachedPreviewView : IDisposable
         shelf.PreviewMouseMove+=(_,e)=>{if(dragStart is not Point start || e.LeftButton!=MouseButtonState.Pressed)return;var delta=e.GetPosition(shelf)-start;if(Math.Abs(delta.X)<SystemParameters.MinimumHorizontalDragDistance && Math.Abs(delta.Y)<SystemParameters.MinimumVerticalDragDistance)return;dragStart=null;DragFiles();};
         shelf.PreviewMouseLeftButtonUp+=(_,_)=>dragStart=null;shelf.MouseDoubleClick+=(_,_)=>OpenFiles();
         shelf.KeyDown+=(_,e)=>{if(e.Key==Key.Enter){OpenFiles();e.Handled=true;}else if(e.Key==Key.Delete){RemoveFiles();e.Handled=true;}};
-        Add(UI.Row(Action("Add files",()=>{var dialog=new OpenFileDialog{Multiselect=true,Title="Add files to shelf"};if(dialog.ShowDialog()==true)app.Productivity.AddFiles(dialog.FileNames);}),Action("Open",OpenFiles),Action("Remove",RemoveFiles)));
+        Add(UI.Row(Action("Add files",()=>{var dialog=new OpenFileDialog{Multiselect=true,Title=Localization.Extra("Add files to shelf")};if(dialog.ShowDialog()==true)app.Productivity.AddFiles(dialog.FileNames);}),Action("Open",OpenFiles),Action("Remove",RemoveFiles)));
         Add(Action("Drag selected files",DragFiles));status=UI.Text("",11,UI.Muted);Add(status);
     }
     private ShelfItem[] SelectedFiles()=>shelf!.SelectedItems.Cast<ListBoxItem>().Select(i=>(ShelfItem)i.Tag).ToArray();

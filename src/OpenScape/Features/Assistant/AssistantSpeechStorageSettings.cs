@@ -18,7 +18,7 @@ internal sealed partial class AssistantProviderSettings
         var sizes=new Dictionary<string,long>();
         var reinstall=AssistantWindow.Pill("Reinstall / choose another model",()=>{OpenVoiceSetup();speechModePicker!.SelectedIndex=1;});reinstall.Visibility=Visibility.Collapsed;body.Children.Add(reinstall);
         var rows=new List<(string Id,bool Tts,Border Row,TextBlock Detail,Button Remove)>();
-        var expander=new Expander{Header="Installed models · manage storage",Content=body,Margin=new(0,14,0,10)};
+        var expander=new Expander{Header=Localization.Extra("Installed models · manage storage"),Content=body,Margin=new(0,14,0,10)};
         UI.Named(expander,"Installed speech models");
         foreach(var model in SpeechCatalog.Asr)Add(model.Id,model.Name,false);
         foreach(var model in SpeechCatalog.Tts.Where(m=>m.Id!="windows"))Add(model.Id,model.Name,true);

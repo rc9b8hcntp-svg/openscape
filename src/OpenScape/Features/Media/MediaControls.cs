@@ -38,13 +38,13 @@ internal sealed class MediaControls : Grid
         this.sources=sources;this.selected=selected;this.volumeContent=volumeContent;
         footer.ColumnDefinitions.Add(new());footer.ColumnDefinitions.Add(new(){Width=GridLength.Auto});
         source=FooterButton("Choose media source",()=>Toggle("source"));
-        var chevron=Icons.Create("chevron",8,UI.Muted);chevron.Margin=new(7,0,0,0);source.Content=UI.Row(sourceIcon,sourceName,chevron);source.HorizontalAlignment=HorizontalAlignment.Left;source.Visibility=media?Visibility.Visible:Visibility.Collapsed;source.ToolTip="Choose media source · Enter or Space to open";footer.Children.Add(source);
-        level=FooterButton("Volume controls",()=>Toggle("volume"));level.Content=UI.Row(levelIcon,levelText);level.HorizontalAlignment=HorizontalAlignment.Right;level.Visibility=volume?Visibility.Visible:Visibility.Collapsed;level.ToolTip="Volume, mute, mixer and audio devices · Enter or Space to open";Grid.SetColumn(level,1);footer.Children.Add(level);
+        var chevron=Icons.Create("chevron",8,UI.Muted);chevron.Margin=new(7,0,0,0);source.Content=UI.Row(sourceIcon,sourceName,chevron);source.HorizontalAlignment=HorizontalAlignment.Left;source.Visibility=media?Visibility.Visible:Visibility.Collapsed;source.ToolTip=Localization.Extra("Choose media source · Enter or Space to open");footer.Children.Add(source);
+        level=FooterButton("Volume controls",()=>Toggle("volume"));level.Content=UI.Row(levelIcon,levelText);level.HorizontalAlignment=HorizontalAlignment.Right;level.Visibility=volume?Visibility.Visible:Visibility.Collapsed;level.ToolTip=Localization.Extra("Volume, mute, mixer and audio devices · Enter or Space to open");Grid.SetColumn(level,1);footer.Children.Add(level);
         if(volume && media && openMixer!=null)
         {
             footer.ColumnDefinitions.Add(new(){Width=GridLength.Auto});
             var mixer=FooterButton("Open audio mixer",()=>{Close(false);openMixer();});
-            mixer.Content=Icons.Create("mixer",16);mixer.ToolTip="Audio mixer";Grid.SetColumn(mixer,2);footer.Children.Add(mixer);
+            mixer.Content=Icons.Create("mixer",16);mixer.ToolTip=Localization.Extra("Audio mixer");Grid.SetColumn(mixer,2);footer.Children.Add(mixer);
         }
         if(!media){content.MinHeight=144;var heading=UI.Heading("Volume",18);content.Children.Add(heading);}
         content.Children.Add(footer);RowDefinitions.Add(new(){Height=GridLength.Auto});RowDefinitions.Add(new(){Height=GridLength.Auto});Children.Add(content);Grid.SetRow(popover,1);Children.Add(popover);
@@ -85,7 +85,7 @@ internal sealed class MediaControls : Grid
             foreach(var item in choices)
             {
                 var button=UI.Button("Use media source "+item.Name,()=>{Close(false);item.Select();source.Focus();});button.Padding=new(6);button.Margin=new(0);button.Background=item.Id==selected()?UI.Brush("#24262B"):Brushes.Transparent;button.HorizontalContentAlignment=HorizontalAlignment.Stretch;
-                if(item.Id==MediaSourceSelection.NoneId)button.ToolTip="Show idle, focus or timer activity. Playback in other apps continues.";else if(item.Id==MediaSourceSelection.AutoId)button.ToolTip="Automatically follow the current Windows media app.";
+                if(item.Id==MediaSourceSelection.NoneId)button.ToolTip=Localization.Extra("Show idle, focus or timer activity. Playback in other apps continues.");else if(item.Id==MediaSourceSelection.AutoId)button.ToolTip=Localization.Extra("Automatically follow the current Windows media app.");
                 var row=new DockPanel{LastChildFill=true};var check=UI.Text(item.Id==selected()?"✓":"",14);check.Width=22;check.HorizontalAlignment=HorizontalAlignment.Right;DockPanel.SetDock(check,Dock.Right);row.Children.Add(check);
                 var glyph=SourceGlyph(item.Id);glyph.Margin=new(0,0,10,0);DockPanel.SetDock(glyph,Dock.Left);row.Children.Add(glyph);var name=UI.Text(item.Name,12);name.TextTrimming=TextTrimming.CharacterEllipsis;name.TextWrapping=TextWrapping.NoWrap;row.Children.Add(name);button.Content=row;AutomationProperties.SetItemStatus(button,item.Id==selected()?"Selected":"Available");list.Children.Add(button);
             }

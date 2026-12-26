@@ -23,7 +23,7 @@ internal sealed partial class AssistantProviderSettings
         var tts=new ComboBox();Label(p,"Speaking voice",tts);
         var gpu=new CheckBox{Content=UI.Text("Use NVIDIA GPU when supported · CPU fallback included",11),IsChecked=ai.Options.LocalVoice.ManagedGpu,Margin=new(0,12,0,6)};p.Children.Add(gpu);
         var extras=new StackPanel();
-        var profileBody=new StackPanel();var profileList=new Expander{Header="Hardware profiles · CPU / RAM / VRAM",Content=profileBody,Margin=new(0,12,0,8)};extras.Children.Add(profileList);
+        var profileBody=new StackPanel();var profileList=new Expander{Header=Localization.Extra("Hardware profiles · CPU / RAM / VRAM"),Content=profileBody,Margin=new(0,12,0,8)};extras.Children.Add(profileList);
         var profileRows=new System.Collections.Generic.List<(SpeechHardwareProfile Profile,TextBlock Text,Button Button)>();
         foreach(var profile in SpeechCatalog.Profiles)
         {
@@ -36,7 +36,7 @@ internal sealed partial class AssistantProviderSettings
         foreach(var button in new[]{scan,recommended,install,cancel,openVoice})actions.Children.Add(button);p.Children.Add(actions);
         var progress=new ProgressBar{Minimum=0,Maximum=100,Height=3,Foreground=Brushes.White,Background=UI.Brush("#30343B"),BorderThickness=new(0),Margin=new(0,4,0,8)};p.Children.Add(progress);
         var message=UI.Text("",11,UI.Muted);p.Children.Add(message);
-        var catalogueBody=new StackPanel();var catalogue=new Expander{Header="ASR & TTS library · curated October 2026",Content=catalogueBody,Margin=new(0,14,0,10)};
+        var catalogueBody=new StackPanel();var catalogue=new Expander{Header=Localization.Extra("ASR & TTS library · curated October 2026"),Content=catalogueBody,Margin=new(0,14,0,10)};
         var descriptions=new System.Collections.Generic.Dictionary<string,TextBlock>();
         var modelButtons=new System.Collections.Generic.Dictionary<string,Button>();
         foreach(var model in SpeechCatalog.Asr)
@@ -54,7 +54,7 @@ internal sealed partial class AssistantProviderSettings
         var links=new WrapPanel();links.Children.Add(AssistantWindow.Pill("Model details",()=>Process.Start(new ProcessStartInfo(asr.SelectedItem is SpeechAsrModel a?SpeechCatalog.ModelLink(a):"https://github.com/ggml-org/whisper.cpp"){UseShellExecute=true})));
         var license=AssistantWindow.Pill("Voice details & license",()=>{if(tts.SelectedItem is SpeechTtsModel m && m.Id!="windows")Process.Start(new ProcessStartInfo(SpeechCatalog.VoiceLink(m)){UseShellExecute=true});});links.Children.Add(license);links.Children.Add(AssistantWindow.Pill("Open speech folder",service.OpenFolder));extras.Children.Add(links);
         extras.Children.Add(UI.Text("Suggestions are memory budgets, not measured speed or a quality ranking. Other apps and local chat share RAM/VRAM. New compatible pack versions arrive through Naby updates. Native TTS uses CPU to leave VRAM available for ASR. AMD/Intel GPUs use the CPU path. AI replies still use your selected chat provider or Hermes.",10,UI.Muted));
-        p.Children.Add(new Expander{Header="Model details & alternatives",Content=extras,Margin=new(0,14,0,10)});
+        p.Children.Add(new Expander{Header=Localization.Extra("Model details & alternatives"),Content=extras,Margin=new(0,14,0,10)});
         bool scanning=false,subscribed=false,firstScan=true,refreshQueued=false;string? savedMessage=null;
         string Language()=>codes[Math.Max(0,language.SelectedIndex)];string Preference()=>priority.SelectedItem as string??"Balanced";
         void Voices()

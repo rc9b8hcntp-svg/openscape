@@ -47,7 +47,7 @@ internal sealed partial class AssistantProviderSettings
         Choice("Chat with Naby","Ask questions, paste images and work with your files.","Set up chat",()=>SelectSetupSection("Chat"));
         Choice("Talk hands-free","Choose a voice, check your microphone and set a wake word.","Set up voice",OpenVoiceSetup);
         Choice("Use your Hermes agent","Bring your agent's memory and tools into Naby.","Connect Hermes",OpenHermesSetup);
-        setupMap=UI.Text("",12,UI.Muted);var saved=new Expander{Header="Your current setup",Content=setupMap,IsExpanded=false,Margin=new(0,0,0,20)};overview.Children.Add(saved);
+        setupMap=UI.Text("",12,UI.Muted);var saved=new Expander{Header=Localization.Extra("Your current setup"),Content=setupMap,IsExpanded=false,Margin=new(0,0,0,20)};overview.Children.Add(saved);
         nextSetup=AssistantWindow.Pill("Continue setup",NextSetup,true);nextSetup.HorizontalAlignment=HorizontalAlignment.Left;overview.Children.Add(nextSetup);
         foreach(var body in setupPages.Values)page.Children.Add(body);
         Loaded+=(_,_)=>{if(!setupSubscribed){setupSubscribed=true;ai.Changed+=QueueSetupRefresh;ai.Speech.Changed+=QueueSetupRefresh;}RefreshSetupOverview();};

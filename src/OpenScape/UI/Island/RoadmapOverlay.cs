@@ -90,7 +90,7 @@ public sealed partial class OverlayWindow
         awakeStatus=UI.Text("",14);awakeStatus.Margin=new(0,0,0,16);panel.Children.Add(awakeStatus);UpdateRoadmapStatus(DateTimeOffset.UtcNow);
         if(app.Awake.Active){panel.Children.Add(UI.Button("Stop keep awake",()=>MutateUtility(app.Awake.Stop),true));return;}
         var durations=new ComboBox();foreach(string item in new[]{"30 minutes","1 hour","2 hours","Until OpenScape quits"})durations.Items.Add(item);durations.SelectedIndex=0;UI.Named(durations,"Keep awake duration");panel.Children.Add(durations);
-        var display=new CheckBox{Content="Keep the display on too",IsChecked=false,Margin=new(0,10,0,12)};panel.Children.Add(display);
+        var display=new CheckBox{Content=Localization.Extra("Keep the display on too"),IsChecked=false,Margin=new(0,10,0,12)};panel.Children.Add(display);
         panel.Children.Add(UI.Button("Start keep awake",()=>MutateUtility(()=>app.Awake.Start(durations.SelectedIndex==3?null:TimeSpan.FromMinutes(new[]{30,60,120}[Math.Clamp(durations.SelectedIndex,0,2)]),display.IsChecked==true,DateTimeOffset.UtcNow)),true));
         panel.Children.Add(UI.Text("Explicit sleep, locking, and closing the lid remain under Windows control.",11,UI.Muted));
     }

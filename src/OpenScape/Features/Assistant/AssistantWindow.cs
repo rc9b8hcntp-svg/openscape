@@ -10,7 +10,7 @@ internal sealed class AssistantWindow : Window
 {
     internal AssistantWindow(App app)
     {
-        Title="OpenScape · Companion";
+        Title=Localization.Extra("OpenScape · Companion");
         AssistantWindowChrome.Place(this,app.Settings,720,740);
         var view=new AssistantView(app);
         var outer=new ScrollViewer{Content=view,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};

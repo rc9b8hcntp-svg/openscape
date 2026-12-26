@@ -37,7 +37,7 @@ internal sealed partial class AssistantProviderSettings
         foreach(var item in new[]{("Test microphone","microphone"),("Test transcription","transcription"),("Play sample","sample")}){string kind=item.Item2;actions.Children.Add(AssistantWindow.Pill(item.Item1,()=>_=Run(kind)));}
         actions.Children.Add(AssistantWindow.Pill("Cancel test",()=>pending?.Cancel()));body.Children.Add(actions);body.Children.Add(feedback);
         testSelectedMicrophone=()=>_=Run("microphone");
-        body.Unloaded+=(_,_)=>pending?.Cancel();body.IsVisibleChanged+=(_,_)=>{if(!body.IsVisible)pending?.Cancel();};var expander=new Expander{Header="Test microphone & speech",Content=body,Margin=new(0,12,0,8)};UI.Named(expander,"Speech checks");return expander;
+        body.Unloaded+=(_,_)=>pending?.Cancel();body.IsVisibleChanged+=(_,_)=>{if(!body.IsVisible)pending?.Cancel();};var expander=new Expander{Header=Localization.Extra("Test microphone & speech"),Content=body,Margin=new(0,12,0,8)};UI.Named(expander,"Speech checks");return expander;
     }
 }
 internal sealed partial class LocalAssistantVoice

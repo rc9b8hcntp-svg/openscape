@@ -176,7 +176,7 @@ public sealed class MediaService : IDisposable
         var version=++generation; var session=selected;
         try
         {
-            if(session==null) { timelineStamp=0;timelineSample=(0,0);Title="Nothing playing";Artist=SourceDisabled?"Media source is set to None":"Play something in your favorite app";Playing=false;Artwork=null;artworkHash=null;CanToggle=CanNext=CanPrevious=CanSeek=false;Changed?.Invoke();return; }
+            if(session==null) { timelineStamp=0;timelineSample=(0,0);Title=Localization.Extra("Nothing playing");Artist=SourceDisabled?"Media source is set to None":"Play something in your favorite app";Playing=false;Artwork=null;artworkHash=null;CanToggle=CanNext=CanPrevious=CanSeek=false;Changed?.Invoke();return; }
             var p=await session.TryGetMediaPropertiesAsync();
             if(disposed || version!=generation)return;
             if(p==null){Artwork=null;artworkHash=null;Playing=false;CanToggle=CanNext=CanPrevious=CanSeek=false;Changed?.Invoke();return;}

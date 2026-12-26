@@ -100,7 +100,7 @@ public sealed partial class App : Application
         if(Array.Exists(args,a=>a=="--update-handoff")){Environment.ExitCode=UpdateHandoff.Run();return;}
         if(WindowFixture.TryRun(args))return;
         if(Array.Exists(args,a=>a=="--exit")) {try {using var signal=EventWaitHandle.OpenExisting("Local\\LumaIsland.Exit");signal.Set();}catch(WaitHandleCannotBeOpenedException){}return;}
-        if(Array.Exists(args,a=>a=="--page-creator")){PageCreator.Run();return;}
+        if(Array.Exists(args,a=>a=="--page-creator")){var saved=new Store(null).Load<Settings>("settings");saved.Normalize();Localization.Configure(saved);PageCreator.Run();return;}
         if(Array.Exists(args,a=>a=="--self-test")) { SelfTests.Run(args);return; }
         if(Array.Exists(args,a=>a=="--install") || Path.GetFileNameWithoutExtension(Environment.ProcessPath!).EndsWith("-Setup",StringComparison.OrdinalIgnoreCase)) { Installer.Run(args);return; }
         new App().Run();

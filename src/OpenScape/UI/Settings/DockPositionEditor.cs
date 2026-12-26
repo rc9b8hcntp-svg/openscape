@@ -31,7 +31,7 @@ internal sealed class DockPositionEditor : UserControl
         void Commit(TextBox input,Slider slider){if(double.TryParse(input.Text,NumberStyles.Float,CultureInfo.InvariantCulture,out var value))slider.Value=Math.Clamp(value,slider.Minimum,slider.Maximum);Sync();}
         x.LostKeyboardFocus+=(_,_)=>Commit(x,horizontal);y.LostKeyboardFocus+=(_,_)=>Commit(y,vertical);x.KeyDown+=(_,e)=>{if(e.Key==Key.Enter){Commit(x,horizontal);e.Handled=true;}};y.KeyDown+=(_,e)=>{if(e.Key==Key.Enter){Commit(y,vertical);e.Handled=true;}};
         map.SizeChanged+=(_,_)=>Draw();map.MouseLeftButtonDown+=(_,e)=>{dragging=true;map.CaptureMouse();Drag(e.GetPosition(map));e.Handled=true;};map.MouseMove+=(_,e)=>{if(dragging && e.LeftButton==MouseButtonState.Pressed)Drag(e.GetPosition(map));};map.MouseLeftButtonUp+=(_,_)=>{dragging=false;map.ReleaseMouseCapture();};map.LostMouseCapture+=(_,_)=>dragging=false;
-        map.Cursor=Cursors.SizeAll;map.ToolTip="Drag the dock marker. Center guides snap within 1%. Values are Windows layout pixels (DIPs).";
+        map.Cursor=Cursors.SizeAll;map.ToolTip=Localization.Extra("Drag the dock marker. Center guides snap within 1%. Values are Windows layout pixels (DIPs).");
         Content=p;Loaded+=(_,_)=>{app.SettingsChanged+=Sync;Sync();};Unloaded+=(_,_)=>app.SettingsChanged-=Sync;Sync();
     }
     private void Changed(){Sync();save();}

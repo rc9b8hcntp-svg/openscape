@@ -39,13 +39,13 @@ internal static class Installer
         var row=new DockPanel{Margin=new(0,0,0,6)};
         var browse=UI.Button("Browse…",()=>
         {
-            var picker=new OpenFolderDialog{Title="Choose where to install OpenScape"};
+            var picker=new OpenFolderDialog{Title=Localization.Extra("Choose where to install OpenScape")};
             if(picker.ShowDialog(window)==true)folder.Text=string.Equals(Path.GetFileName(picker.FolderName),"OpenScape",StringComparison.OrdinalIgnoreCase)?picker.FolderName:Path.Combine(picker.FolderName,"OpenScape");
         });DockPanel.SetDock(browse,Dock.Right);row.Children.Add(browse);row.Children.Add(folder);panel.Children.Add(row);
         var state=UI.Text("Choose a location you can write to. Your personal settings are kept separately.",11,UI.Muted);state.Margin=new(0,0,0,12);panel.Children.Add(state);
-        var startupChoice=new CheckBox{Content="Start OpenScape with Windows",IsChecked=HasSavedPreferences?StartupService.Enabled():FactoryDefaults.Create().AutoStart,Margin=new(0,0,0,8)};panel.Children.Add(startupChoice);
-        var creatorChoice=new CheckBox{Content="Also install Page Creator (optional): make your own island pages",IsChecked=File.Exists(PageCreatorShortcutPath),Margin=new(0,0,0,8)};panel.Children.Add(creatorChoice);
-        var launch=new CheckBox{Content="Open OpenScape after installation",IsChecked=true};panel.Children.Add(launch);
+        var startupChoice=new CheckBox{Content=Localization.Extra("Start OpenScape with Windows"),IsChecked=HasSavedPreferences?StartupService.Enabled():FactoryDefaults.Create().AutoStart,Margin=new(0,0,0,8)};panel.Children.Add(startupChoice);
+        var creatorChoice=new CheckBox{Content=Localization.Extra("Also install Page Creator (optional): make your own island pages"),IsChecked=File.Exists(PageCreatorShortcutPath),Margin=new(0,0,0,8)};panel.Children.Add(creatorChoice);
+        var launch=new CheckBox{Content=Localization.Extra("Open OpenScape after installation"),IsChecked=true};panel.Children.Add(launch);
         var button=UI.Button("Install OpenScape",()=>{},true);button.Click+=(_,_)=>
         {
             button.IsEnabled=false;
