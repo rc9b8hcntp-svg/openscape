@@ -26,7 +26,7 @@ internal static class CustomPageView
         {
             var block=page.Blocks[index];
             if(Element(block,index,isTicked,tick,openLink,openApp) is not {} view)continue;
-            if(free){Place(view,block);canvas.Children.Add(view);}
+            if(free){Place(view,block);Zoom(view,block);canvas.Children.Add(view);}
             else{view.Margin=new(0,0,0,10);panel.Children.Add(view);}
         }
         if(free)panel.Children.Add(new Viewbox{Child=canvas,StretchDirection=StretchDirection.DownOnly,HorizontalAlignment=HorizontalAlignment.Left});
@@ -36,6 +36,13 @@ internal static class CustomPageView
     {
         view.Width=block.Width??CustomPage.CanvasWidth;
         Canvas.SetLeft(view,block.X??0);Canvas.SetTop(view,block.Y??0);
+    }
+    // The content is laid out at its unzoomed width, then scaled, so it keeps its proportions.
+    internal static void Zoom(FrameworkElement view,PageBlock block)
+    {
+        double scale=block.Scale??1;
+        view.Width=(block.Width??CustomPage.CanvasWidth)/scale;
+        view.LayoutTransform=new ScaleTransform(scale,scale);
     }
     internal static FrameworkElement? Element(PageBlock block,int index,Func<string,bool> isTicked,Action<string,bool> tick,Action<string> openLink,Action<string> openApp)
     {

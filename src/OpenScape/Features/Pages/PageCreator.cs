@@ -28,7 +28,7 @@ internal static class PageCreator
         var editors=new StackPanel();var preview=new StackPanel();
         var canvas=new PageCanvas{Width=CustomPage.CanvasWidth,MinHeight=300,Background=Brushes.Transparent};
         PageBlock? selected=null;
-        var status=UI.Text("Add elements, drag them on the preview, then save and import the page in OpenScape Settings.",11,UI.Muted);
+        var status=UI.Text("Drag a zone to move it, drag its corner to resize it in proportion, then save and import the page in OpenScape Settings.",11,UI.Muted);
         FrameworkElement View(PageBlock block,int index)
             =>CustomPageView.Element(block,index,_=>false,(_,_)=>{},_=>{},_=>{})
               ??new Border{Padding=new(8),BorderThickness=new(1),BorderBrush=UI.Brush("#35FFFFFF"),Child=UI.Text("Set up this "+block.Type,11,UI.Muted)};
@@ -37,17 +37,19 @@ internal static class PageCreator
         {
             double Height(PageBlock block)
             {
-                var view=View(block,0);view.Measure(new Size(block.Width??CustomPage.CanvasWidth,double.PositiveInfinity));return Math.Max(view.DesiredSize.Height,24);
+                var view=View(block,0);CustomPageView.Zoom(view,block);view.Measure(new Size(block.Width??CustomPage.CanvasWidth,double.PositiveInfinity));return Math.Max(view.DesiredSize.Height,24);
             }
             double bottom=page.Blocks.Where(b=>b.Y!=null).Select(b=>b.Y!.Value+Height(b)+10).DefaultIfEmpty(0).Max();
             foreach(var block in page.Blocks)
             {
-                block.Width??=block.Type=="app"?90:CustomPage.CanvasWidth;block.X??=0;
+                // New zones leave room to be moved sideways.
+                block.Width??=block.Type=="app"?90:block.Type=="separator"?CustomPage.CanvasWidth:CustomPage.CanvasWidth/2;block.X??=0;
                 if(block.Y!=null)continue;
                 block.Y=Math.Min(bottom,CustomPage.MaxY);bottom+=Height(block)+10;
             }
         }
-        // Each element is covered by a drag surface, with a handle on the right edge for its width.
+        // Each element is covered by a drag surface, with a handle on the right edge for its width
+        // and one in the corner to resize the whole zone in proportion.
         void Preview()
         {
             Arrange();canvas.Children.Clear();preview.Children.Clear();
@@ -55,11 +57,12 @@ internal static class PageCreator
             for(int i=0;i<page.Blocks.Count;i++)
             {
                 var block=page.Blocks[i];int index=i;
-                var holder=new Grid{MinHeight=14};CustomPageView.Place(holder,block);
-                var view=View(block,index);view.IsHitTestVisible=false;view.VerticalAlignment=VerticalAlignment.Top;holder.Children.Add(view);
+                var holder=new Grid{MinHeight=28};CustomPageView.Place(holder,block);
+                var view=View(block,index);view.IsHitTestVisible=false;view.VerticalAlignment=VerticalAlignment.Top;view.HorizontalAlignment=HorizontalAlignment.Left;CustomPageView.Zoom(view,block);holder.Children.Add(view);
                 var drag=Handle(Cursors.SizeAll,block==selected?"#5B9DFF":"#25FFFFFF","#00000000");UI.Named(drag,"Move "+block.Type);
-                var size=Handle(Cursors.SizeWE,"#00000000","#5B9DFF");size.Width=8;size.Height=14;size.HorizontalAlignment=HorizontalAlignment.Right;size.VerticalAlignment=VerticalAlignment.Center;UI.Named(size,"Resize "+block.Type);
-                void Update(){CustomPageView.Place(holder,block);dirty=true;}
+                var size=Handle(Cursors.SizeWE,"#00000000","#5B9DFF");size.Width=8;size.Height=12;size.HorizontalAlignment=HorizontalAlignment.Right;size.VerticalAlignment=VerticalAlignment.Center;UI.Named(size,"Resize "+block.Type);
+                var corner=Handle(Cursors.SizeNWSE,"#FFFFFFFF","#5B9DFF");corner.Width=9;corner.Height=9;corner.HorizontalAlignment=HorizontalAlignment.Right;corner.VerticalAlignment=VerticalAlignment.Bottom;UI.Named(corner,"Scale "+block.Type);
+                void Update(){CustomPageView.Place(holder,block);CustomPageView.Zoom(view,block);canvas.InvalidateMeasure();dirty=true;}
                 drag.DragStarted+=(_,_)=>
                 {
                     selected=block;
@@ -72,7 +75,15 @@ internal static class PageCreator
                     block.Y=Math.Clamp(block.Y!.Value+e.VerticalChange,0,CustomPage.MaxY);Update();
                 };
                 size.DragDelta+=(_,e)=>{block.Width=Math.Clamp(block.Width!.Value+e.HorizontalChange,CustomPage.MinBlockWidth,CustomPage.CanvasWidth-block.X!.Value);Update();};
-                holder.Children.Add(drag);holder.Children.Add(size);canvas.Children.Add(holder);
+                corner.DragDelta+=(_,e)=>
+                {
+                    double width=block.Width!.Value,height=Math.Max(holder.ActualHeight,1),scale=block.Scale??1;
+                    double factor=1+(e.HorizontalChange*width+e.VerticalChange*height)/(width*width+height*height);
+                    factor=Math.Clamp(factor,Math.Max(CustomPage.MinBlockWidth/width,CustomPage.MinScale/scale),Math.Min(CustomPage.CanvasWidth/width,CustomPage.MaxScale/scale));
+                    block.Width=width*factor;block.Scale=scale*factor;
+                    block.X=Math.Min(block.X!.Value,CustomPage.CanvasWidth-block.Width.Value);Update();
+                };
+                holder.Children.Add(drag);holder.Children.Add(size);holder.Children.Add(corner);canvas.Children.Add(holder);
             }
         }
         void Changed(){if(loading)return;dirty=true;Preview();}
