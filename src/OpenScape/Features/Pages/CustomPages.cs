@@ -22,6 +22,8 @@ internal sealed class PageBlock
     public double? X {get;set;}
     public double? Y {get;set;}
     public double? Width {get;set;}
+    // Zoom of the zone: its width and height grow together. Null means 1.
+    public double? Scale {get;set;}
 }
 
 internal sealed class CustomPage
@@ -35,7 +37,7 @@ internal sealed class CustomPage
     internal const string Extension=".openscape-page";
     internal const string FileFilter="OpenScape page (*.openscape-page)|*.openscape-page";
     internal const int MaxTitle=40,MaxBlocks=40,MaxText=4000,MaxItems=30,MaxImageBytes=2*1024*1024,MaxFileBytes=8*1024*1024;
-    internal const double CanvasWidth=360,MinBlockWidth=60,MaxY=4000;
+    internal const double CanvasWidth=360,MinBlockWidth=60,MaxY=4000,MinScale=0.4,MaxScale=4;
     internal static readonly string[] Types={"heading","text","link","app","checklist","image","clock","date","greeting","countdown","battery","cpu","memory","separator"};
     private static readonly JsonSerializerOptions Json=new(){PropertyNameCaseInsensitive=true,WriteIndented=true};
 
@@ -79,6 +81,7 @@ internal sealed class CustomPage
             block.Width=Clamp(block.Width,MinBlockWidth,CanvasWidth);
             block.X=Clamp(block.X,0,CanvasWidth-(block.Width??MinBlockWidth));
             block.Y=Clamp(block.Y,0,MaxY);
+            block.Scale=Clamp(block.Scale,MinScale,MaxScale);
             block.Date=TryDate(block.Date,out _)?block.Date:"";
             block.Items=(block.Items??new()).Where(i=>!string.IsNullOrWhiteSpace(i)).Take(MaxItems).Select(i=>Limit(i.Trim(),200)).ToList();
             block.Data??="";

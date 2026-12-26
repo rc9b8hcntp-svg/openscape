@@ -17,6 +17,8 @@ internal static class CustomPageTests
         var apps=CustomPage.Parse("{\"format\":\"openscape-page\",\"version\":2,\"blocks\":[{\"type\":\"app\",\"path\":\"C:\\\\Tools\\\\a.exe\",\"x\":900,\"y\":-5,\"width\":90},{\"type\":\"app\",\"path\":\"\\\\\\\\server\\\\a.exe\"},{\"type\":\"app\",\"path\":\"C:\\\\x.bat\"}]}");
         test("Custom page keeps local apps only",apps.Blocks[0].Path=="C:\\Tools\\a.exe" && apps.Blocks[1].Path.Length==0 && apps.Blocks[2].Path.Length==0);
         test("Custom page positions stay on the canvas",apps.Blocks[0].X==CustomPage.CanvasWidth-90 && apps.Blocks[0].Y==0);
+        var zoomed=CustomPage.Parse("{\"format\":\"openscape-page\",\"version\":2,\"blocks\":[{\"type\":\"clock\",\"x\":20,\"y\":30,\"width\":180,\"scale\":1.5},{\"type\":\"date\",\"scale\":99}]}");
+        test("Custom page keeps zone proportions",CustomPage.Parse(zoomed.Serialize()).Blocks[0].Scale==1.5 && zoomed.Blocks[1].Scale==CustomPage.MaxScale);
         bool refused=false;try{CustomPage.Parse("{\"format\":\"other\"}");}catch(InvalidDataException){refused=true;}
         test("Custom page refuses foreign files",refused);
         string root=Path.Combine(Path.GetTempPath(),"openscape-pages-"+Guid.NewGuid().ToString("N"));
