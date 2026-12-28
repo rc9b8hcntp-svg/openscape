@@ -98,6 +98,9 @@ internal static class AutoTuckTests
         test("Snapped halves and floating windows are not maximized",!Native.CoversArea(new Native.Rect{Left=0,Top=0,Right=960,Bottom=1032},work,2) && !Native.CoversArea(new Native.Rect{Left=40,Top=40,Right=1880,Bottom=1000},work,2));
         test("Fullscreen quiet mode leaves no hover target",!AutoTuckPolicy.CanHover(false,true,true,true) && AutoTuckPolicy.Offset(44,0)==-44);
         test("Only a tucked automatic edge can reveal a hover",AutoTuckPolicy.CanHover(false,true,true) && !AutoTuckPolicy.CanHover(false,true,false));
+        test("A maximized framed window is not fullscreen",Native.IsFramedMaximized(true,0x00C40000) && Native.IsFramedMaximized(true,0x00040000));
+        test("Games and video fullscreen remain fullscreen",!Native.IsFramedMaximized(true,0) && !Native.IsFramedMaximized(false,0x00C40000));
+        test("Only RustyFiles can act as a desktop surface",Native.IsDesktopHost("RustyFiles") && !Native.IsDesktopHost("explorer"));
         foreach(bool notch in new[]{false,true})
         {
             var contour=IslandGeometry.Create(300,44,22,notch);contour=contour.Clone();contour.Transform=new TranslateTransform(0,AutoTuckPolicy.Offset(44));

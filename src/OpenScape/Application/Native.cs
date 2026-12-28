@@ -90,7 +90,7 @@ internal static class Native
     public static bool FullscreenOn(Forms.Screen screen,IntPtr own)=>IsFullscreenWindow(screen,GetForegroundWindow(),own);
     internal static bool ShouldHideOn(Forms.Screen screen,IntPtr window,bool fullscreen,bool maximized)
     {
-        if(!IsExternalWindow(window) || IsCloaked(window) || MonitorFromWindow(window,2)!=MonitorFromPoint(new(){X=screen.Bounds.Left+screen.Bounds.Width/2,Y=screen.Bounds.Top+screen.Bounds.Height/2},2))return false;
+        if(!IsExternalWindow(window) || IsCloaked(window) || IsDesktopSurface(window) || MonitorFromWindow(window,2)!=MonitorFromPoint(new(){X=screen.Bounds.Left+screen.Bounds.Width/2,Y=screen.Bounds.Top+screen.Bounds.Height/2},2))return false;
         return (maximized && (IsZoomed(window) || FillsWorkArea(screen,window))) || (fullscreen && IsFullscreenWindow(screen,window,IntPtr.Zero));
     }
     // Custom-frame apps and snap layouts can fill the work area without reporting WS_MAXIMIZE.
@@ -115,8 +115,30 @@ internal static class Native
     internal static bool IsFullscreenWindow(Forms.Screen screen,IntPtr hwnd,IntPtr own)
     {
         if(hwnd==own || !IsExternalWindow(hwnd) || !GetWindowRect(hwnd,out var r))return false;
-        var b=screen.Bounds;return r.Left<=b.Left && r.Top<=b.Top && r.Right>=b.Right && r.Bottom>=b.Bottom;
+        var b=screen.Bounds;return r.Left<=b.Left && r.Top<=b.Top && r.Right>=b.Right && r.Bottom>=b.Bottom &&
+            !IsFramedMaximized(IsZoomed(hwnd),GetWindowLong(hwnd,-16));
     }
+    // Without a taskbar (replaced by a dock) a maximized window covers the whole screen.
+    // It keeps its caption or resize frame, which real fullscreen windows drop.
+    internal static bool IsFramedMaximized(bool zoomed,int style)=>zoomed && ((style & 0x00C00000)==0x00C00000 || (style & 0x00040000)!=0);
+    // Desktop replacements (RustyFiles desktop) fill the screen but are the desktop, not an app:
+    // they are tool windows or stay below every other app window.
+    private static bool IsDesktopSurface(IntPtr window)
+    {
+        GetWindowThreadProcessId(window,out uint process);
+        try{using var owner=System.Diagnostics.Process.GetProcessById((int)process);if(!IsDesktopHost(owner.ProcessName))return false;}
+        catch(Exception e) when(e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception){return false;}
+        if((GetWindowLong(window,-20) & 0x00000080)!=0)return true;
+        for(var below=GetWindow(window,2);below!=IntPtr.Zero;below=GetWindow(below,2))
+        {
+            if(!IsExternalWindow(below) || IsCloaked(below) || (GetWindowLong(below,-20) & 0x00000080)!=0)continue;
+            GetWindowThreadProcessId(below,out uint other);
+            if(other!=process && GetWindowRect(below,out var r) && r.Right-r.Left>200 && r.Bottom-r.Top>200)return false;
+        }
+        return true;
+    }
+    internal static bool IsDesktopHost(string processName)=>processName.StartsWith("rustyfiles",StringComparison.OrdinalIgnoreCase);
+    [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr hwnd,uint command);
     [DllImport("user32.dll",CharSet=CharSet.Unicode)] private static extern int GetClassName(IntPtr hwnd,System.Text.StringBuilder text,int max);
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd,int attribute,ref int value,int size);
     internal static void DarkTitleBar(Window window)

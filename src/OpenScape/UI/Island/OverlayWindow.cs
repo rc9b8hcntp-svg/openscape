@@ -286,6 +286,8 @@ public sealed partial class OverlayWindow : Window
         }
         else SetTucked(false);
         Position();
+        // Docks and maximized apps can raise themselves above the tucked edge: put it back on top.
+        if(IsTucked && !quietFullscreen)Native.SetWindowPos(hwnd,new IntPtr(-1),0,0,0,0,0x0010|0x0002|0x0001);
     }
     private void Update()
     {
