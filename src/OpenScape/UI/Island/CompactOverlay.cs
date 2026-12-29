@@ -13,7 +13,7 @@ namespace OpenScape;
 public sealed partial class OverlayWindow
 {
     private bool peeking;
-    private string activePage="media";
+    private string activePage="home";
     private readonly Dictionary<string,FrameworkElement> compactPages=new();
     private readonly Dictionary<string,Button> compactTabs=new();
     private readonly Grid compactPageHost=new(),peekPanel=new(),timelinePanel=new();
@@ -42,7 +42,7 @@ public sealed partial class OverlayWindow
     internal bool IsPeeking=>peeking;
     internal string ActivePage=>activePage;
     private static string PageFor(string widget)=>Settings.ToolNames.ContainsKey(widget)?widget:widget switch{"media" or "volume"=>"media","timer" or "focus"=>"focus","stopwatch"=>"stopwatch","voice"=>"voice","shortcuts"=>"access","tools"=>"tools",_=>"status"};
-    private string PageName(string page)=>IsCustomPage(page)?app.Pages.Find(page[CustomPagePrefix.Length..])?.Title??"Page":Localization.Text(Settings.ToolNames.TryGetValue(page,out var tool)?tool:page switch{"media"=>"Media","focus"=>"Focus","stopwatch"=>"Stopwatch","voice"=>"Naby voice","status"=>"Status","tools"=>"Tools",_=>"Launch"});
+    private string PageName(string page)=>IsCustomPage(page)?app.Pages.Find(page[CustomPagePrefix.Length..])?.Title??"Page":Localization.Text(Settings.ToolNames.TryGetValue(page,out var tool)?tool:page switch{"home"=>"Home","media"=>"Media","focus"=>"Focus","stopwatch"=>"Stopwatch","voice"=>"Naby voice","status"=>"Status","tools"=>"Tools",_=>"Launch"});
     private string? hoverPanelWidget;
     private bool WidgetOn(string id)=>id==hoverPanelWidget || app.Settings.Widgets.Any(w=>w.Enabled && w.Id==id);
     private IEnumerable<WidgetSetting> PanelWidgets=>app.Settings.Widgets.Where(w=>w.Enabled || w.Id==hoverPanelWidget);
@@ -147,7 +147,7 @@ public sealed partial class OverlayWindow
         var launcher=AssistantLauncher();launcher.HorizontalAlignment=HorizontalAlignment.Left;navigation.Children.Add(launcher);
         var settings=Icons.Button("settings","Settings",app.ShowSettings,false,28);settings.Margin=new(4,0,0,0);settings.Background=Brushes.Transparent;
         var trailing=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};trailing.Children.Add(NotificationBell(28));trailing.Children.Add(settings);Grid.SetColumn(trailing,2);navigation.Children.Add(trailing);
-        var pageIds=PanelWidgets.Select(w=>PageFor(w.Id)).Distinct().Concat(CustomPageIds()).ToArray();
+        var pageIds=PanelWidgets.Select(w=>PageFor(w.Id)).Distinct().Concat(CustomPageIds()).Prepend("home").ToArray();
         int categoryCount=Math.Max(1,pageIds.Length);
         var tabRow=new System.Windows.Controls.Primitives.UniformGrid{Columns=categoryCount,Rows=1,Width=categoryCount*CategoryWidth,HorizontalAlignment=HorizontalAlignment.Center};var navScroll=new ScrollViewer{Content=tabRow,HorizontalScrollBarVisibility=ScrollBarVisibility.Hidden,VerticalScrollBarVisibility=ScrollBarVisibility.Disabled,HorizontalContentAlignment=HorizontalAlignment.Center};Grid.SetColumn(navScroll,1);KeyboardNavigation.SetDirectionalNavigation(tabRow,KeyboardNavigationMode.Cycle);navScroll.PanningMode=PanningMode.HorizontalOnly;navScroll.ToolTip=Localization.Text("Panel navigation · scroll for more panels");navScroll.PreviewMouseWheel+=(_,e)=>{if(navScroll.ScrollableWidth>0){navScroll.ScrollToHorizontalOffset(navScroll.HorizontalOffset-e.Delta*.5);e.Handled=true;}};navigation.Children.Add(navScroll);body.Children.Add(navigation);body.Children.Add(compactPageHost);
         bodyReflow.Add(()=>
@@ -191,6 +191,7 @@ public sealed partial class OverlayWindow
     {
         if(IsCustomPage(page))return app.Pages.Find(page[CustomPagePrefix.Length..]) is {} custom?BuildCustomPage(custom):new StackPanel();
         if(Settings.ToolNames.ContainsKey(page))return new StackPanel();
+        if(page=="home")return new HomeDashboard(app);
         if(page=="tools")return BuildToolsPage();
         if(page=="media")
         {

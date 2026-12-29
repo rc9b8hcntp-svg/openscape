@@ -9,6 +9,22 @@ internal static partial class LocalizationCatalog
 {
     internal static readonly Dictionary<string, string> FrenchExtras = new(StringComparer.Ordinal)
     {
+        ["Home"] = "Accueil",
+        ["Sound and display"] = "Son et écran",
+        ["Brightness"] = "Luminosité",
+        ["Mic"] = "Micro",
+        ["Mute"] = "Muet",
+        ["Lock"] = "Verrouiller",
+        ["Refresh"] = "Actualiser",
+        ["Connected"] = "Connecté",
+        ["Not connected"] = "Non connecté",
+        ["No paired device."] = "Aucun appareil associé.",
+        ["Bluetooth unavailable."] = "Bluetooth indisponible.",
+        ["No pending tasks."] = "Aucune tâche en cours.",
+        ["Choose a city in Settings"] = "Choisissez une ville dans les réglages",
+        ["Brightness is not adjustable on this screen"] = "Luminosité non réglable sur cet écran",
+        ["Mute or unmute the microphone"] = "Couper ou réactiver le micro",
+        ["Bluetooth"] = "Bluetooth",
         ["Open island"] = "Ouvrir l’îlot",
         ["Stop all microphones"] = "Couper tous les micros",
         ["Tuck / Return to automatic"] = "Replier / revenir en automatique",
