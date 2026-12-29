@@ -95,6 +95,9 @@ public sealed partial class OverlayWindow : Window
         UpdateAmbientMotion();
         var screen=Native.ChooseScreen(app.Settings);var scale=Native.Scale(screen);
         expandedWidth=assistantOpen || VoiceRoomOpen?AssistantView.PanelSize(app.Settings,VoiceRoomOpen).Width:MediaLyricsLayout.Width(app.Settings,screen.WorkingArea.Width/scale-24,ShowLyricsLayout);
+        // The Home dashboard needs room for three columns.
+        if(app.Settings.CompactLayout && activePage=="home" && !assistantOpen && !commandOpen)
+            expandedWidth=Math.Max(expandedWidth,Math.Min(700*app.Settings.PanelScale+app.Settings.PanelPadding*2,screen.WorkingArea.Width/scale-24));
         double available=screen.WorkingArea.Height/scale-16;
         bodyWidth=Math.Max(140,(expandedWidth-app.Settings.PanelPadding*2)/app.Settings.PanelScale);
         body.Width=bodyWidth;
