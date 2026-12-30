@@ -14,7 +14,9 @@
     <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
     <Title>OpenScape</Title>
     <Product>OpenScape</Product>
-    <Company>OpenScape</Company>
+    <Authors>Claude</Authors>
+    <Company>Claude</Company>
+    <Copyright>Claude</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/rc9b8hcntp-svg/openscape</RepositoryUrl>
     <!-- WPF owns DPI awareness; WinForms is used only for Screen and NotifyIcon. -->
